@@ -405,6 +405,11 @@ aside {
   border-color: var(--gold-border);
   background: var(--amber-bg);
 }
+.chapter-no.clc {
+  color: #1d4e89;
+  border-color: #c5d9ef;
+  background: #eef4fb;
+}
 .chapter[aria-current="true"] .chapter-no {
   background: var(--forest);
   border-color: var(--forest);
@@ -415,12 +420,18 @@ aside {
   border-color: #8a6516;
   color: #fff;
 }
+.chapter[aria-current="true"] .chapter-no.clc {
+  background: #1d4e89;
+  border-color: #1d4e89;
+  color: #fff;
+}
 .chapter-name { display: block; font-size: 0.84rem; font-weight: 740; line-height: 1.24; }
 .chapter-sub { display: block; font-size: 0.71rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 .chapter-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
 .mini-bar { flex: 1 1 auto; height: 4px; background: #e3e5db; border-radius: 99px; overflow: hidden; }
 .mini-bar > span { display: block; height: 100%; background: var(--forest); border-radius: 99px; transition: width 0.25s ease; }
 .mini-bar.var > span { background: #9a7018; }
+.mini-bar.clc > span { background: #1d4e89; }
 .chapter-count-sm { font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Sidebar Control Blocks */
@@ -568,6 +579,7 @@ details.hero-inst p {
 }
 .q-kicker { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--forest-soft); margin-bottom: 4px; }
 .q-kicker.var { color: #8a6516; }
+.q-kicker.clc { color: #1d4e89; }
 .q-title { font-size: 1.24rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.28; }
 .q-vi-sub { display: block; font-size: 0.87rem; font-weight: 560; color: var(--muted); margin-top: 4px; }
 .mode-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 740; white-space: nowrap; }
@@ -813,6 +825,7 @@ th.lbl { font-weight: 740; }
 .modal-body { padding: 16px 22px 22px; overflow-y: auto; }
 .tag { display: inline-block; font-size: 0.72rem; font-weight: 760; padding: 2px 8px; border-radius: 99px; background: var(--mint); color: var(--forest); border: 1px solid var(--mint-border); }
 .tag.var { background: var(--amber-bg); color: var(--gold-ink); border-color: var(--gold-border); }
+.tag.clc { background: #eef4fb; color: #1d4e89; border-color: #c5d9ef; }
 
 @media (max-width: 980px) {
   .wrap { width: min(1340px, calc(100% - 28px)); }
@@ -879,6 +892,11 @@ th.lbl { font-weight: 740; }
       </div>
 
       <div class="side-block">
+        <div class="sidebar-title" id="sideClcTitle">5 CLC PDF Drills (V6–V10)</div>
+        <nav class="chapters" id="sidebarClc"></nav>
+      </div>
+
+      <div class="side-block">
         <div class="sidebar-title" id="sideSetTitle">Exam Set (Q1–Q4)</div>
         <div class="shortcuts">
           <button class="shortcut active" id="preset-official" onclick="loadPreset('official')">
@@ -938,8 +956,9 @@ th.lbl { font-weight: 740; }
 // =============================================================================
 // 1. STATE & HELPERS
 // =============================================================================
-const ALL_KEYS = ['1','2','3','4','v1','v2','v3','v4','v5'];
+const ALL_KEYS = ['1','2','3','4','v1','v2','v3','v4','v5','v6','v7','v8','v9','v10'];
 const CORE_KEYS = ['1','2','3','4'];
+const CLC_KEYS = ['v6','v7','v8','v9','v10'];
 let lang = 'en';
 let splitMode = 'single'; // 'single' | 'tb'
 let activeQ = '1';
@@ -1022,7 +1041,27 @@ const PRESETS = {
     // V4: GK2 Test 2 Version 02 Question 3 (EOQ Incremental Quantity Discounts)
     'v4': { D: 3200, S: 50, H: 2, B: 750, p1: 10, p2: 9 },
     // V5: GK2 Test 2 Version 02 Question 4 (Safety Stock Discrete Distribution)
-    'v5': { Q: 120, d: [15, 25, 35, 45, 55], p: [12, 18, 45, 18, 7], rCols: [25, 35, 45] }
+    'v5': { Q: 120, d: [15, 25, 35, 45, 55], p: [12, 18, 45, 18, 7], rCols: [25, 35, 45] },
+    // V6: CLC PDF Q19 (Normal Safety Stock + Service Function E(Z) Interpolation)
+    'v6': { mean: 460, sd: 105, Q: 700, sl: 95 },
+    // V7: CLC PDF Q5-Q7 (SOP Chase, Level, Mixed Strategies & Cost Evaluation)
+    'v7': {
+      D: [253, 280, 350, 300, 393, 393], D7: 267,
+      days: [40, 42, 46, 40, 44, 40], days7: 40,
+      inv0: 215, wf0: 60, prodRate: 100, dosTarget: 5,
+      cHire: 3000, cLay: 5000, cReg: 2000, cHoldMo: 0.20,
+      histForecast: 230, histSales: 200, histPlanProd: 230, histPlanInv: 100
+    },
+    // V8: CLC PDF Q9 (MPS & Discrete/Cumulative ATP)
+    'v8': { inv0: 21, lot: 25, ss: 5, F: [5, 5, 6, 8, 15], O: [5, 3, 2, 5, 2] },
+    // V9: CLC PDF Q10 (2-Level MRP: Subassembly A & Component A1)
+    'v9': { mps: [0, 0, 18, 0, 5], ltParent: 1, bomA: 1, bomA1: 1, A: { inv0: 3, lot: 10, ss: 3 }, A1: { inv0: 30, lot: 25, ss: 5 } },
+    // V10: CLC PDF Q3 (SES) + Q4 (Pyramid) + Q13 (Basic EOQ)
+    'v10': {
+      ses: { alpha: 0.3, sales: [6, 18, 20, 15, 24, 30, 36, 29, 38, 40, 45, 35] },
+      pyr: { targetRev: 16000, items: [{ line:'X', code:'x1', p:10, q:100 }, { line:'X', code:'x2', p:20, q:120 }, { line:'Y', code:'y1', p:30, q:150 }, { line:'Y', code:'y2', p:40, q:170 }] },
+      eoq: { D: 1250, S: 81, H: 9 }
+    }
   },
   custom: {
     '1': {
@@ -1057,7 +1096,27 @@ const PRESETS = {
     'v2': { h: 130, f: 230, x: 13, o: 18, i: 5, u: 1, prod: 26, ot: 8, D1: 240, D2: 260, B: 13, W0: 13, I0: 70 },
     'v3': { w: 50, sw2: 20, pl: 60, firm: 100, qm: 80, bom: 3, cp: 140, sc1: 200, mult: 120, dem: [35, 85, 165, 65] },
     'v4': { D: 4000, S: 80, H: 2, B: 320, p1: 12, p2: 10 }, // Q1*=565.69? wait use clean integer preset below!
-    'v5': { Q: 150, d: [20, 30, 40, 50, 60], p: [10, 20, 42, 20, 8], rCols: [30, 40, 50] }
+    'v5': { Q: 150, d: [20, 30, 40, 50, 60], p: [10, 20, 42, 20, 8], rCols: [30, 40, 50] },
+    // V6 Custom: CLC PDF Q18 (exact numbers!)
+    'v6': { mean: 70, sd: 10, Q: 200, sl: 99 },
+    // V7 Custom: Clean second SOP Chase/Level/Mixed set
+    'v7': {
+      D: [220, 260, 320, 290, 380, 370], D7: 240,
+      days: [40, 42, 44, 40, 44, 40], days7: 40,
+      inv0: 200, wf0: 55, prodRate: 100, dosTarget: 5,
+      cHire: 2800, cLay: 4800, cReg: 2100, cHoldMo: 0.25,
+      histForecast: 210, histSales: 190, histPlanProd: 220, histPlanInv: 95
+    },
+    // V8 Custom: 2 MPS receipts + Order > Forecast trap
+    'v8': { inv0: 18, lot: 20, ss: 4, F: [8, 12, 10, 14, 12], O: [10, 8, 6, 9, 4] },
+    // V9 Custom: 2-Level MRP with BOM=2 for A1
+    'v9': { mps: [0, 0, 15, 0, 12], ltParent: 1, bomA: 1, bomA1: 2, A: { inv0: 6, lot: 12, ss: 4 }, A1: { inv0: 35, lot: 30, ss: 5 } },
+    // V10 Custom: SES + Pyramid + Basic EOQ
+    'v10': {
+      ses: { alpha: 0.25, sales: [12, 20, 24, 16, 26, 32, 38, 30, 40, 44, 48, 36] },
+      pyr: { targetRev: 25000, items: [{ line:'X', code:'x1', p:15, q:120 }, { line:'X', code:'x2', p:25, q:160 }, { line:'Y', code:'y1', p:35, q:200 }, { line:'Y', code:'y2', p:50, q:180 }] },
+      eoq: { D: 1800, S: 100, H: 4 }
+    }
   }
 };
 // Ensure custom v4 has exact integer Q1*, Q2* (trap: Q1*=400 > B=300!)
@@ -1313,6 +1372,106 @@ function genV5() {
   return { Q, d, p, rCols: [d[1], d[2], d[3]] };
 }
 
+function genV6(mode = 'safe') {
+  for (let tries = 0; tries < 2000; tries++) {
+    const sl = pick(mode === 'trap' ? [95, 96, 97, 98, 99] : [95, 96, 98, 99]);
+    const sd = randInt(15, 120, 5);
+    const mean = randInt(Math.max(80, sd * 3), Math.max(200, sd * 6), 10);
+    const Q = randInt(150, 800, 50);
+    const prob = { mean, sd, Q, sl };
+    const ez = Q * (1 - sl / 100) / sd;
+    if (ez < 0.015 || ez > 0.36) continue;
+    const s = solveV6(prob);
+    if (nearHalf(s.ez, 3, 0.06) || nearHalf(s.zRaw, 2, 0.06) || nearHalf(s.z * sd, 0, 0.06)) continue;
+    return prob;
+  }
+  return structuredClone(PRESETS.official['v6']);
+}
+
+function genV7() {
+  for (let tries = 0; tries < 2000; tries++) {
+    const b1 = randInt(200, 270, 5), b2 = b1 + randInt(20, 60, 5), b3 = b2 + randInt(40, 90, 5);
+    const b4 = b3 - randInt(20, 60, 5), b5 = b3 + randInt(30, 80, 5), b6 = b5 + randInt(-20, 20, 5);
+    const D7 = randInt(220, 290, 5);
+    const days = [40, pick([40, 42, 44]), pick([44, 46]), 40, pick([42, 44]), 40];
+    const days7 = 40;
+    const inv0 = randInt(180, 240, 5), wf0 = randInt(50, 70, 5);
+    const prob = {
+      D: [b1, b2, b3, b4, b5, b6], D7, days, days7, inv0, wf0, prodRate: 100, dosTarget: 5,
+      cHire: pick([2500, 3000, 3500]), cLay: pick([4500, 5000, 5500]),
+      cReg: pick([1800, 2000, 2200]), cHoldMo: pick([0.20, 0.25, 0.30]),
+      histForecast: b1 - 15, histSales: b1 - 30, histPlanProd: b1 - 10, histPlanInv: 100
+    };
+    const s = solveV7(prob);
+    if (!s.level.feasible || !s.mixed.feasible) continue;
+    if (s.chase.wf.some(w => w < 10) || s.mixed.wf.some(w => w < 15)) continue;
+    if (s.mixed.tot >= s.chase.tot - 50000 || s.mixed.tot >= s.level.tot - 20000) continue;
+    return prob;
+  }
+  return structuredClone(PRESETS.official['v7']);
+}
+
+function genV8(mode = 'safe') {
+  const trap = mode === 'trap';
+  for (let tries = 0; tries < 2000; tries++) {
+    const lot = pick([20, 25, 30]), ss = pick([4, 5, 6]);
+    const inv0 = randInt(16, 28, 1);
+    const F = [randInt(5,10,1), randInt(5,12,1), randInt(6,12,1), randInt(8,15,1), randInt(10,18,1)];
+    const O = F.map((f, i) => trap && i === 0 ? f + randInt(1, 4, 1) : randInt(2, Math.max(2, f - 1), 1));
+    const prob = { inv0, lot, ss, F, O };
+    const s = solveV8(prob);
+    const mpsCount = s.mps.filter(x => x > 0).length;
+    if (s.mps[0] > 0) continue;
+    if (trap ? mpsCount !== 2 : mpsCount < 1 || mpsCount > 2) continue;
+    if (s.dAtp.some(v => v !== null && v < 0)) continue;
+    return prob;
+  }
+  return structuredClone(trap ? PRESETS.custom['v8'] : PRESETS.official['v8']);
+}
+
+function genV9(mode = 'safe') {
+  const trap = mode === 'trap';
+  for (let tries = 0; tries < 2000; tries++) {
+    const mps = [0, 0, randInt(12, 24, 2), 0, randInt(5, 16, 1)];
+    const bomA = 1, bomA1 = trap ? pick([2, 3]) : 1;
+    const A = { inv0: randInt(2, 8, 1), lot: pick([10, 12, 15]), ss: pick([2, 3, 4]) };
+    const A1 = { inv0: randInt(20, 45, 5), lot: pick([20, 25, 30]), ss: pick([4, 5, 6]) };
+    const prob = { mps, ltParent: 1, bomA, bomA1, A, A1 };
+    const s = solveV9(prob);
+    if (s.A.w0 || s.A1.w0) continue;
+    if (s.A.porec.reduce((a,b)=>a+b,0) === 0 || s.A1.porec.reduce((a,b)=>a+b,0) === 0) continue;
+    return prob;
+  }
+  return structuredClone(trap ? PRESETS.custom['v9'] : PRESETS.official['v9']);
+}
+
+function genV10() {
+  const alpha = pick([0.2, 0.25, 0.3, 0.4]);
+  const base = randInt(8, 16, 2);
+  const sales = [];
+  for (let y = 0; y < 3; y++) {
+    const b = base + y * randInt(10, 14, 2);
+    sales.push(b, b + 8, b + 12, b + 6);
+  }
+  const prices = pick([[10,20,30,40], [15,25,35,50], [12,18,24,36]]);
+  const items = [
+    { line:'X', code:'x1', p:prices[0], q:randInt(80,140,10) },
+    { line:'X', code:'x2', p:prices[1], q:randInt(100,160,10) },
+    { line:'Y', code:'y1', p:prices[2], q:randInt(120,180,10) },
+    { line:'Y', code:'y2', p:prices[3], q:randInt(140,200,10) }
+  ];
+  const initRev = items.reduce((a,it)=>a + it.p * it.q, 0);
+  const targetRev = Math.round((initRev * pick([1.08, 1.12, 1.15, 0.92])) / 500) * 500;
+  const H = pick([4, 5, 8, 9, 10]), S = pick([50, 64, 81, 100, 125]);
+  const mult = pick([2, 3, 4, 5]);
+  // Ensure exact integer EOQ = sqrt(2DS/H)
+  const k = pick([5, 10, 15, 20]);
+  const qStar = k * pick([10, 12, 15]);
+  const D = Math.round((qStar * qStar * H) / (2 * S));
+  const eoq = Number.isInteger((qStar * qStar * H) / (2 * S)) && D >= 400 && D <= 5000 ? { D, S, H } : { D: 1250, S: 81, H: 9 };
+  return { ses: { alpha, sales }, pyr: { targetRev, items }, eoq };
+}
+
 // =============================================================================
 // 4. EXACT MATH SOLVERS (Q1-Q4 + V1-V5)
 // =============================================================================
@@ -1488,6 +1647,191 @@ function solveV5(p) {
   return { mean, cols, t90: findMinR(90), t95: findMinR(95) };
 }
 
+const SERVICE_TABLE_20 = [
+  [0.00, 0.399], [0.20, 0.307], [0.40, 0.230], [0.60, 0.169],
+  [0.80, 0.120], [1.00, 0.083], [1.20, 0.056], [1.40, 0.037],
+  [1.60, 0.023], [1.80, 0.014], [2.00, 0.008], [2.20, 0.005],
+  [2.40, 0.003], [2.60, 0.001], [2.80, 0.001], [3.00, 0.000]
+];
+
+function solveV6(p) {
+  const ez = (p.Q * (1 - p.sl / 100)) / p.sd;
+  let z1 = 0, e1 = 0.399, z2 = 0.20, e2 = 0.307, zRaw = 0;
+  if (ez >= SERVICE_TABLE_20[0][1]) {
+    zRaw = 0;
+  } else if (ez <= 0) {
+    z1 = 2.80; e1 = 0.001; z2 = 3.00; e2 = 0.000; zRaw = 3.00;
+  } else {
+    for (let i = 0; i < SERVICE_TABLE_20.length - 1; i++) {
+      const [za, ea] = SERVICE_TABLE_20[i];
+      const [zb, eb] = SERVICE_TABLE_20[i + 1];
+      if (ea >= ez && ez >= eb && ea > eb) {
+        z1 = za; e1 = ea; z2 = zb; e2 = eb;
+        zRaw = z1 + ((e1 - ez) / (e1 - e2)) * (z2 - z1);
+        break;
+      }
+    }
+  }
+  const z = Math.round(zRaw * 100) / 100;
+  const S = Math.round(z * p.sd);
+  const maxInv = S + p.Q;
+  const R = p.mean + S;
+  return { ez, z1, e1, z2, e2, zRaw, z, S, maxInv, R };
+}
+
+function solveV7(p) {
+  const rate = p.prodRate / 1000; // 000 units per FTE per working day
+  const cHoldPeriod = p.cHoldMo * 2 * 1000; // USD per 000-unit per 2-month period
+  const nextDaily = p.D.map((_, i) => (i < 5 ? p.D[i + 1] / p.days[i + 1] : p.D7 / p.days7));
+  const targInv = nextDaily.map(nd => p.dosTarget * nd);
+
+  const evalPlan = (wfArr) => {
+    let inv = p.inv0, prevWf = p.wf0;
+    const prod = [], endInv = [], dos = [], hires = [], lays = [];
+    for (let i = 0; i < 6; i++) {
+      const wf = wfArr[i];
+      const pr = wf * p.days[i] * rate;
+      inv = inv + pr - p.D[i];
+      const d = inv / nextDaily[i];
+      const h = Math.max(0, wf - prevWf);
+      const l = Math.max(0, prevWf - wf);
+      prod.push(pr); endInv.push(inv); dos.push(d); hires.push(h); lays.push(l);
+      prevWf = wf;
+    }
+    const regC = wfArr.reduce((a,b)=>a+b,0) * p.cReg;
+    const hireC = hires.reduce((a,b)=>a+b,0) * p.cHire;
+    const layC = lays.reduce((a,b)=>a+b,0) * p.cLay;
+    const holdC = endInv.reduce((a,b)=>a+b,0) * cHoldPeriod;
+    const tot = regC + hireC + layC + holdC;
+    const minDos = Math.min(...dos);
+    const feasible = dos.every(d => d >= p.dosTarget - 1e-6);
+    return { wf: wfArr, prod, endInv, dos, hires, lays, regC, hireC, layC, holdC, tot, minDos, feasible };
+  };
+
+  // 1. Chase
+  let curInv = p.inv0;
+  const wfChase = [];
+  for (let i = 0; i < 6; i++) {
+    const pr = p.D[i] + targInv[i] - curInv;
+    wfChase.push(pr / (p.days[i] * rate));
+    curInv = targInv[i];
+  }
+  const chase = evalPlan(wfChase);
+
+  // 2. Level
+  const totDays = p.days.reduce((a,b)=>a+b,0);
+  const totD = p.D.reduce((a,b)=>a+b,0);
+  const wfLvl = (totD + targInv[5] - p.inv0) / (totDays * rate);
+  const level = evalPlan([wfLvl, wfLvl, wfLvl, wfLvl, wfLvl, wfLvl]);
+
+  // 3. Mixed: Block 1 (P1-P3), Block 2 (P4), Block 3 (P5-P6)
+  const w1 = (p.D[0] + p.D[1] + p.D[2] + targInv[2] - p.inv0) / ((p.days[0] + p.days[1] + p.days[2]) * rate);
+  const w2 = (p.D[3] + targInv[3] - targInv[2]) / (p.days[3] * rate);
+  const w3 = (p.D[4] + p.D[5] + targInv[5] - targInv[3]) / ((p.days[4] + p.days[5]) * rate);
+  const mixed = evalPlan([w1, w1, w1, w2, w3, w3]);
+
+  const plans = [
+    { name: 'Chase', obj: chase },
+    { name: 'Level', obj: level },
+    { name: 'Mixed', obj: mixed }
+  ].filter(x => x.obj.feasible);
+  plans.sort((a, b) => a.obj.tot - b.obj.tot);
+  const bestName = plans[0].name;
+  const bestTot = plans[0].obj.tot;
+  const saveUsd = chase.tot - bestTot;
+  const savePct = (saveUsd / chase.tot) * 100;
+
+  return { nextDaily, targInv, chase, level, mixed, wBlocks: [w1, w2, w3], bestName, bestTot, saveUsd, savePct };
+}
+
+function solveV8(p) {
+  const n = p.F.length;
+  const effDem = [], pab = [], mps = [];
+  let prev = p.inv0;
+  for (let t = 0; t < n; t++) {
+    const d = Math.max(p.F[t], p.O[t]);
+    effDem.push(d);
+    const avail = prev - d;
+    const rec = avail < p.ss ? Math.ceil((p.ss - avail) / p.lot) * p.lot : 0;
+    mps.push(rec);
+    prev = avail + rec;
+    pab.push(prev);
+  }
+  const dAtp = Array(n).fill(null), cAtp = Array(n).fill(null);
+  const atpPeriods = [];
+  for (let t = 0; t < n; t++) if (t === 0 || mps[t] > 0) atpPeriods.push(t);
+  let cum = 0;
+  for (let idx = 0; idx < atpPeriods.length; idx++) {
+    const t = atpPeriods[idx];
+    const nextT = idx + 1 < atpPeriods.length ? atpPeriods[idx + 1] : n;
+    let sumO = 0;
+    for (let k = t; k < nextT; k++) sumO += p.O[k];
+    const disc = (t === 0 ? p.inv0 + mps[0] : mps[t]) - sumO;
+    dAtp[t] = disc;
+    cum += disc;
+    cAtp[t] = cum;
+  }
+  return { effDem, pab, mps, dAtp, cAtp };
+}
+
+function runMrpRecord(gr, inv0, lot, ss, lt = 1) {
+  const n = gr.length, sr = Array(n).fill(0), pab = [], nr = [], porec = [], porel = Array(n).fill(0);
+  let prev = inv0, w0 = false;
+  for (let t = 0; t < n; t++) {
+    const avail = prev + sr[t] - gr[t];
+    const net = avail < ss ? (ss - avail) : 0;
+    const rec = net > 0 ? Math.ceil(net / lot) * lot : 0;
+    prev = avail + rec;
+    nr.push(net); porec.push(rec); pab.push(prev);
+    if (rec > 0) {
+      if (t - lt < 0) w0 = true;
+      else porel[t - lt] = rec;
+    }
+  }
+  return { gr, sr, pab, nr, porec, porel, w0 };
+}
+
+function solveV9(p) {
+  const n = p.mps.length;
+  const grA = Array(n).fill(0);
+  for (let t = p.ltParent; t < n; t++) grA[t - p.ltParent] = p.mps[t] * p.bomA;
+  const A = runMrpRecord(grA, p.A.inv0, p.A.lot, p.A.ss, 1);
+  const grA1 = A.porel.map(x => x * p.bomA1);
+  const A1 = runMrpRecord(grA1, p.A1.inv0, p.A1.lot, p.A1.ss, 1);
+  return { A, A1 };
+}
+
+function solveV10(p) {
+  // (a) Simple Exponential Smoothing
+  const { alpha, sales } = p.ses;
+  const esf = {};
+  esf[5] = (sales[0] + sales[1] + sales[2] + sales[3]) / 4;
+  for (let t = 5; t <= 12; t++) {
+    esf[t + 1] = alpha * sales[t - 1] + (1 - alpha) * esf[t];
+  }
+  const f2027Round = Math.round(esf[13]);
+
+  // (b) Pyramid Forecasting
+  const revItems = p.pyr.items.map(it => it.p * it.q);
+  const initRev = revItems.reduce((a,b)=>a+b,0);
+  const k = p.pyr.targetRev / initRev;
+  const qXInit = p.pyr.items.filter(it=>it.line==='X').reduce((a,it)=>a+it.q,0);
+  const qYInit = p.pyr.items.filter(it=>it.line==='Y').reduce((a,it)=>a+it.q,0);
+  const volXExact = qXInit * k, volYExact = qYInit * k;
+  const volX = Math.round(volXExact), volY = Math.round(volYExact);
+
+  // (c) Basic EOQ
+  const { D, S, H } = p.eoq;
+  const eoqQ = Math.sqrt((2 * D * S) / H);
+  const eoqTC = Math.sqrt(2 * D * S * H);
+
+  return {
+    ses: { esf, f2027Exact: esf[13], f2027Round },
+    pyr: { revItems, initRev, k, qXInit, qYInit, volXExact, volYExact, volX, volY },
+    eoq: { Q: eoqQ, TC: eoqTC }
+  };
+}
+
 // =============================================================================
 // 5. EXPECTED MAPS & GRADING
 // =============================================================================
@@ -1596,6 +1940,75 @@ function getExpectedMap(qKey) {
       { id:'r95', val:s.t95.R, type:'dec2', pts:1 }, { id:'ss95', val:s.t95.SS, type:'dec2', pts:1 }
     ];
   }
+  if (qKey === 'v6') {
+    const s = solveV6(p);
+    return [
+      { id:'ez', val:s.ez, type:'dec3', pts:1 },
+      { id:'z', val:s.z, type:'dec2', pts:1 },
+      { id:'S', val:s.S, type:'int', pts:1 },
+      { id:'maxInv', val:s.maxInv, type:'int', pts:1 },
+      { id:'R', val:s.R, type:'int', pts:1 }
+    ];
+  }
+  if (qKey === 'v7') {
+    const s = solveV7(p);
+    const arr = [];
+    for (let i=0;i<6;i++) arr.push({ id:`cp${i}`, val:s.chase.prod[i], type:'dec2', pts:1 });
+    for (let i=0;i<6;i++) arr.push({ id:`cw${i}`, val:s.chase.wf[i], type:'dec2', pts:1 });
+    for (let i=0;i<6;i++) arr.push({ id:`ci${i}`, val:s.chase.endInv[i], type:'dec2', pts:1 });
+    arr.push({ id:'lw', val:s.level.wf[0], type:'dec2', pts:1 });
+    for (let i=0;i<6;i++) arr.push({ id:`li${i}`, val:s.level.endInv[i], type:'dec2', pts:1 });
+    arr.push({ id:'ldos', val:s.level.minDos, type:'dec1', pts:1 });
+    arr.push({ id:'mw1', val:s.wBlocks[0], type:'dec2', pts:1 }, { id:'mw2', val:s.wBlocks[1], type:'dec2', pts:1 }, { id:'mw3', val:s.wBlocks[2], type:'dec2', pts:1 });
+    arr.push({ id:'mi0', val:s.mixed.endInv[0], type:'dec2', pts:1 }, { id:'mi1', val:s.mixed.endInv[1], type:'dec2', pts:1 }, { id:'mi4', val:s.mixed.endInv[4], type:'dec2', pts:1 });
+    arr.push({ id:'mdos', val:s.mixed.minDos, type:'dec1', pts:1 });
+    arr.push(
+      { id:'tcChase', val:Math.round(s.chase.tot), type:'usd', pts:1 },
+      { id:'tcLevel', val:Math.round(s.level.tot), type:'usd', pts:1 },
+      { id:'tcMixed', val:Math.round(s.mixed.tot), type:'usd', pts:1 },
+      { id:'bestPlan', val:s.bestName, type:'str', pts:1 },
+      { id:'saveUsd', val:Math.round(s.saveUsd), type:'usd', pts:1 },
+      { id:'savePct', val:s.savePct, type:'dec2pct', pts:1 }
+    );
+    return arr;
+  }
+  if (qKey === 'v8') {
+    const s = solveV8(p), arr = [];
+    for (let t=0;t<5;t++) arr.push({ id:`pab${t}`, val:s.pab[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`mps${t}`, val:s.mps[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`datp${t}`, val:s.dAtp[t], type:s.dAtp[t]===null?'dash':'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`catp${t}`, val:s.cAtp[t], type:s.cAtp[t]===null?'dash':'int', pts:1 });
+    return arr;
+  }
+  if (qKey === 'v9') {
+    const s = solveV9(p), arr = [];
+    for (let t=0;t<5;t++) arr.push({ id:`a_gr_${t}`, val:s.A.gr[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`a_pab_${t}`, val:s.A.pab[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`a_nr_${t}`, val:s.A.nr[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`a_rec_${t}`, val:s.A.porec[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`a_rel_${t}`, val:s.A.porel[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`c_gr_${t}`, val:s.A1.gr[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`c_pab_${t}`, val:s.A1.pab[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`c_nr_${t}`, val:s.A1.nr[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`c_rec_${t}`, val:s.A1.porec[t], type:'int', pts:1 });
+    for (let t=0;t<5;t++) arr.push({ id:`c_rel_${t}`, val:s.A1.porel[t], type:'int', pts:1 });
+    return arr;
+  }
+  if (qKey === 'v10') {
+    const s = solveV10(p);
+    return [
+      { id:'esf5', val:s.ses.esf[5], type:'dec2', pts:1 },
+      { id:'esf9', val:s.ses.esf[9], type:'dec2', pts:1 },
+      { id:'esf13', val:s.ses.f2027Exact, type:'dec2', pts:1 },
+      { id:'esfR', val:s.ses.f2027Round, type:'int', pts:1 },
+      { id:'initRev', val:s.pyr.initRev, type:'int', pts:1 },
+      { id:'pyrK', val:s.pyr.k, type:'dec3', pts:1 },
+      { id:'volX', val:s.pyr.volX, type:'int', pts:1 },
+      { id:'volY', val:s.pyr.volY, type:'int', pts:1 },
+      { id:'eoqQ', val:Math.round(s.eoq.Q), type:'int', pts:1 },
+      { id:'eoqTC', val:Math.round(s.eoq.TC), type:'int', pts:1 }
+    ];
+  }
 }
 
 function checkCell(raw, spec) {
@@ -1606,6 +2019,15 @@ function checkCell(raw, spec) {
     const v = parseUserNumber(s, true);
     return { ok: !isNaN(v) && Math.abs(v - spec.val) < 0.001, display: fmt(spec.val, 0) };
   }
+  if (spec.type === 'usd') {
+    const v = parseUserNumber(s, true);
+    return { ok: !isNaN(v) && Math.abs(v - spec.val) <= 3, display: fmt(spec.val, 0) };
+  }
+  if (spec.type === 'dec1') {
+    const target = Number(spec.val.toFixed(1));
+    const v = parseUserNumber(s, false);
+    return { ok: !isNaN(v) && Math.abs(v - target) <= 0.06, display: target.toFixed(1) };
+  }
   if (spec.type === 'dec3') {
     const target = Number(spec.val.toFixed(3));
     const v = parseUserNumber(s, false);
@@ -1614,7 +2036,7 @@ function checkCell(raw, spec) {
   if (spec.type === 'dec2pct') {
     const target = Number(spec.val.toFixed(2));
     const v = parseUserNumber(s, false);
-    return { ok: !isNaN(v) && Math.abs(v - target) <= 0.015, display: target.toFixed(2) + '%' };
+    return { ok: !isNaN(v) && Math.abs(v - target) <= 0.025, display: target.toFixed(2) + '%' };
   }
   if (spec.type === 'dec2') {
     const target = Number(spec.val.toFixed(2));
@@ -1684,15 +2106,18 @@ function handleKey(e) {
 
 function renderHero() {
   const isVar = !CORE_KEYS.includes(activeQ);
+  const isClc = CLC_KEYS.includes(activeQ);
   document.getElementById('examHero').innerHTML = `
     <div class="section-label">${Tplain('SCHOOL OF BUSINESS – SCHOOL OF TRADE AND INTERNATIONAL ECONOMICS', 'TRƯỜNG KINH DOANH – VIỆN THƯƠNG MẠI VÀ KINH TẾ QUỐC TẾ')}</div>
     <h1>${Tplain('Logistics System Planning & Control', 'Kế hoạch hóa và Điều khiển Hệ thống Logistics')}</h1>
-    <div class="hero-sub">${isVar
-      ? Tplain('Midterm Variant Drills (V1–V5) · Combined GK1 & GK2 Problem Types', 'Biến thể nâng cao từ GK1 & GK2 (V1–V5) · Luyện phòng đổi mã đề cuối kì')
-      : Tplain('Final Exam 2026 Practice · Verbatim Official Wording (Questions 1–4)', 'Luyện đề cuối kì I 2026 · Nguyên văn chữ đề gốc (Câu 1–4)')
+    <div class="hero-sub">${isClc
+      ? Tplain('CLC 2026 Practice PDF Drills (V6–V10) · Normal Safety Stock, Chase/Level/Mixed SOP, ATP, 2-Level MRP & Quick Drills', 'Bổ sung từ Bộ ôn thi PDF CLC 2026 (V6–V10) · Safety Stock chuẩn, SOP FTE, ATP, MRP 2 cấp & Dự báo nhanh')
+      : isVar
+        ? Tplain('Midterm Variant Drills (V1–V5) · Combined GK1 & GK2 Problem Types', 'Biến thể nâng cao từ GK1 & GK2 (V1–V5) · Luyện phòng đổi mã đề cuối kì')
+        : Tplain('Final Exam 2026 Practice · Verbatim Official Wording (Questions 1–4)', 'Luyện đề cuối kì I 2026 · Nguyên văn chữ đề gốc (Câu 1–4)')
     }</div>
     <div class="hero-meta">
-      <span class="pill pill-gold">${Tplain('Final: 4 Core (9.0 pts) + 5 Variants', 'Gồm 4 câu đề gốc (9,0đ) + 5 biến thể GK1–GK2')}</span>
+      <span class="pill pill-gold">${Tplain('4 Core (9.0 pts) + 5 Midterm (V1–V5) + 5 CLC PDF (V6–V10)', '4 câu đề gốc (9,0đ) + 5 biến thể GK + 5 dạng PDF CLC')}</span>
       <span class="pill">${randomMode === 'safe' ? Tplain('🛡️ Random: Standard (No Traps)', '🛡️ Đổi số: Chuẩn (Không bẫy)') : Tplain('⚡ Random: With Traps', '⚡ Đổi số: Có bẫy')}</span>
     </div>
     <details class="hero-inst">
@@ -1717,6 +2142,13 @@ function renderSidebar() {
     { q:'v3', no:'V3', en:'DRP–MPS–MRP (Firm Order)', vi:'DRP–MPS–MRP (Lệnh cố định)', subEn:'GK2 · Firm Planned Order', subVi:'GK2 · Lệnh kế hoạch cố định' },
     { q:'v4', no:'V4', en:'EOQ Quantity Discounts', vi:'EOQ chiết khấu cận biên', subEn:'GK2 · Marginal Tiers (a + cQ)', subVi:'GK2 · Bậc giá cận biên' },
     { q:'v5', no:'V5', en:'Safety Stock & Fill Rate', vi:'Dự trữ bảo hiểm & Fill Rate', subEn:'GK2 · Discrete Demand (Q, R)', subVi:'GK2 · Phân phối rời rạc (Q, R)' }
+  ];
+  const clcMeta = [
+    { q:'v6', no:'V6', en:'Normal Safety Stock E(Z)', vi:'Safety Stock chuẩn E(Z)', subEn:'CLC Q18–19 · Table 20 Interp.', subVi:'PDF Q18–19 · Tra bảng & Nội suy' },
+    { q:'v7', no:'V7', en:'SOP Chase · Level · Mixed', vi:'SOP Chase · Level · Mixed', subEn:'CLC Q5–7 · FTE & Cost Eval.', subVi:'PDF Q5–7 · Nhân công FTE & Chi phí' },
+    { q:'v8', no:'V8', en:'MPS & ATP (Discrete/Cum.)', vi:'MPS & Tính ATP (Rời/Tích lũy)', subEn:'CLC Q9 · Available-to-Promise', subVi:'PDF Q9 · Cam kết giao hàng ATP' },
+    { q:'v9', no:'V9', en:'2-Level MRP (A & A1)', vi:'MRP 2 cấp (A & A1)', subEn:'CLC Q10 · Lead Time Offset', subVi:'PDF Q10 · Dịch lùi Lead Time' },
+    { q:'v10', no:'V10', en:'SES · Pyramid · Basic EOQ', vi:'San bằng mũ · Pyramid · EOQ', subEn:'CLC Q3, Q4, Q13 · Quick Trio', subVi:'PDF Q3, Q4, Q13 · 3 câu ăn điểm' }
   ];
 
   document.getElementById('sidebarCore').innerHTML = coreMeta.map(m => {
@@ -1749,28 +2181,44 @@ function renderSidebar() {
       </button>`;
   }).join('');
 
+  document.getElementById('sidebarClc').innerHTML = clcMeta.map(m => {
+    const sc = scores[m.q];
+    const pct = sc ? Math.round((sc.correctCount / sc.totalCells) * 100) : 0;
+    const countTxt = sc ? `${sc.correctCount}/${sc.totalCells}` : Tplain('PDF', 'PDF');
+    return `
+      <button class="chapter" aria-current="${activeQ === m.q ? 'true' : 'false'}" onclick="switchQ('${m.q}')">
+        <span class="chapter-no clc">${m.no}</span>
+        <span>
+          <span class="chapter-name">${Tplain(m.en, m.vi)}</span>
+          <span class="chapter-sub">${Tplain(m.subEn, m.subVi)}</span>
+          <span class="chapter-meta"><span class="mini-bar clc"><span style="width:${pct}%"></span></span><span class="chapter-count-sm">${countTxt}</span></span>
+        </span>
+      </button>`;
+  }).join('');
+
   document.getElementById('sideQTitle').textContent = Tplain('4 Final Exam Questions (9.0 pts)', '4 Câu Đề Gốc Cuối Kì (9,0đ)');
   document.getElementById('sideVarTitle').textContent = Tplain('5 Midterm Variants (GK1 & GK2)', '5 Biến Thể Từ GK1 & GK2');
+  document.getElementById('sideClcTitle').textContent = Tplain('5 CLC PDF Drills (V6–V10)', '5 Dạng Bổ Sung PDF CLC (V6–V10)');
   document.getElementById('sideSetTitle').textContent = Tplain('Exam Set', 'Chọn bộ đề');
   document.getElementById('sideModeTitle').textContent = Tplain('Randomizer Mode', 'Chế độ đổi số');
-  document.getElementById('lblOff').textContent = Tplain('Official Exams (2026 + GK1/2)', 'Đề gốc (CK 2026 + GK1/2)');
-  document.getElementById('subOff').textContent = Tplain('Exact numbers from real exams', 'Đúng số liệu từ các đề thật');
+  document.getElementById('lblOff').textContent = Tplain('Official Exams (2026 + CLC PDF)', 'Đề gốc (CK 2026 + PDF CLC)');
+  document.getElementById('subOff').textContent = Tplain('Exact numbers from real exams & PDF', 'Đúng số liệu đề gốc & PDF thầy gửi');
   document.getElementById('lblCus').textContent = Tplain('Custom Set 2', 'Bộ đề Custom 2');
-  document.getElementById('subCus').textContent = Tplain('Second full practice set', 'Bộ đề tự luyện số 2 (đủ 9 dạng)');
-  document.getElementById('lblRnd').textContent = Tplain('🎲 Randomize All 9', '🎲 Đổi số cả 9 dạng');
+  document.getElementById('subCus').textContent = Tplain('Second full practice set (all 14)', 'Bộ đề tự luyện số 2 (đủ 14 dạng)');
+  document.getElementById('lblRnd').textContent = Tplain('🎲 Randomize All 14', '🎲 Đổi số cả 14 dạng');
   document.getElementById('subRnd').textContent = Tplain('Fresh numbers using mode below', 'Sinh số mới theo chế độ bên dưới');
   document.getElementById('checkAllBtn').textContent = Tplain('✓ Grade Final Q1–Q4', '✓ Chấm 4 câu đề gốc');
   document.getElementById('resetAllBtn').textContent = Tplain('↺ Clear All Inputs', '↺ Xóa toàn bộ ô điền');
 
   document.getElementById('modeDesc').textContent = randomMode === 'safe'
     ? Tplain('Standard: clean numbers, BOM=2, single-lot Q3/V3, i*=A (Q4), feasible Q1* (V4).', 'Không bẫy: số đẹp, BOM=2, 1 lô/lần (Q3/V3), i*=A (Q4), Q1* khả thi (V4).')
-    : Tplain('Trap drill: multi-lot Q3/V3, BOM=3, swaps i* to B/C (Q4), infeasible Q1* breakpoint (V4).', 'Có bẫy: đặt 2–3 lô & BOM=3 (Q3/V3), đảo i* sang B/C (Q4), Q1* vượt biên B (V4).');
+    : Tplain('Trap drill: multi-lot Q3/V3, BOM=3, swaps i* (Q4), infeasible Q1* (V4), O>F (V8), BOM=2 (V9).', 'Có bẫy: đặt 2–3 lô & BOM=3 (Q3/V3), đảo i* (Q4), Q1* vượt biên (V4), O>F (V8), BOM=2 (V9).');
 }
 
 function renderHeaderText() {
   updateSideToggleText();
   document.getElementById('appTitle').textContent = Tplain('Logistics System Planning & Control', 'KHH Hệ thống Logistics');
-  document.getElementById('appSub').textContent = Tplain('Final Exam (Q1–Q4) + 5 Midterm Variants (V1–V5) · EN / VI', 'Đề cuối kì (Q1–Q4) + 5 biến thể GK1 & GK2 (V1–V5) · Anh / Việt');
+  document.getElementById('appSub').textContent = Tplain('Final Exam (Q1–Q4) + 5 GK (V1–V5) + 5 CLC PDF (V6–V10) · EN / VI', 'Đề cuối kì (Q1–Q4) + 5 GK (V1–V5) + 5 PDF CLC (V6–V10) · Anh / Việt');
   document.getElementById('glossBtnTxt').textContent = Tplain('EN–VI Glossary', 'Thuật ngữ EN–VI');
   updateScoreHeader();
 }
@@ -2208,6 +2656,251 @@ function renderV5() {
 }
 
 // =============================================================================
+// 8B. RENDER 5 CLC PDF DRILLS (V6–V10 — FROM LPC-CLC-2026.pdf!)
+// =============================================================================
+function renderV6() {
+  const p = problems['v6'], s = solveV6(p);
+  const half = SERVICE_TABLE_20.length / 2;
+  const tblRows = [];
+  for (let i = 0; i < half; i++) {
+    const [za, ea] = SERVICE_TABLE_20[i];
+    const [zb, eb] = SERVICE_TABLE_20[i + half];
+    tblRows.push(`<tr><td><b>${za.toFixed(2)}</b></td><td>${ea.toFixed(3)}</td><td><b>${zb.toFixed(2)}</b></td><td>${eb.toFixed(3)}</td></tr>`);
+  }
+  return wrapSplit(`
+    <div class="q-header">
+      <div><div class="q-kicker clc">${Tplain('CLC PDF Drill V6 · Questions 18–19 (Normal Safety Stock)','Bổ sung PDF CLC V6 · Câu 18–19 (Safety Stock phân phối chuẩn)')}</div>
+      <h2 class="q-title">${T('VARIANT V6. Customer Service Criterion with Normally Distributed Demand','BIẾN THỂ V6. Dự trữ bảo hiểm & Mức phục vụ SL với nhu cầu phân phối chuẩn','q-vi-sub')}</h2></div>
+      ${renderVariantBadge('v6')}
+    </div>`, `
+    <details class="formula-card"><summary><span>📐 ${Tplain('Quick Formula Reference','Công thức tính nhanh')}</span><span>▾</span></summary><div class="formula-body"><ul>
+      <li>${T('1) <code class="math">E(Z) = Q × (1 − SL) / σ</code> (keep unrounded for linear interpolation!).','1) <code class="math">E(Z) = Q × (1 − SL) / σ</code> (giữ nguyên không làm tròn để nội suy tuyến tính!).')}</li>
+      <li>${T('2) Linear interpolation between adjacent rows (Z<sub>1</sub>, E<sub>1</sub>) and (Z<sub>2</sub>, E<sub>2</sub>): <code class="math">Z = Z_1 + [(E_1 − E(Z))/(E_1 − E_2)] × (Z_2 − Z_1)</code>, then round Z to <b>2 decimal places</b>.','2) Nội suy tuyến tính giữa 2 dòng kề (Z<sub>1</sub>, E<sub>1</sub>) và (Z<sub>2</sub>, E<sub>2</sub>): <code class="math">Z = Z_1 + [(E_1 − E(Z))/(E_1 − E_2)] × (Z_2 − Z_1)</code>, rồi làm tròn Z đến <b>2 chữ số thập phân</b>.')}</li>
+      <li>${T('3) Use the rounded Z: <code class="math">S = round(Z × σ)</code> · <code class="math">Max Inv = S + Q</code> · <code class="math">R = μ + S</code>.','3) Dùng Z đã làm tròn: <code class="math">S = round(Z × σ)</code> · <code class="math">Tồn tối đa = S + Q</code> · <code class="math">R = μ + S</code>.')}</li>
+    </ul></div></details>
+    <div class="exam-para">${T(
+      `Lead-time demand for XYZ is normally distributed with mean <b>${p.mean} units</b> and standard deviation <b>${p.sd} units</b>. Order quantity <b>Q = ${p.Q} units</b>. Target customer service level <b>SL = ${p.sl}%</b> refers to the proportion of demand met from inventory (fill rate), not the probability of no stockout.<br>Use Table 20 below. Use unrounded E(Z) for linear interpolation between adjacent tabulated values. Round Z to two decimal places and use this rounded value for parts (c)–(e). Round quantities to the nearest whole unit.`,
+      `Nhu cầu trong thời gian chờ của công ty XYZ tuân theo phân phối chuẩn với trung bình <b>${p.mean} đơn vị</b> và độ lệch chuẩn <b>${p.sd} đơn vị</b>. Quy mô lô đặt hàng <b>Q = ${p.Q} đơn vị</b>. Mức phục vụ khách hàng mục tiêu <b>SL = ${p.sl}%</b> là tỷ lệ đáp ứng nhu cầu từ tồn kho (fill rate), không phải xác suất không thiếu hàng.<br>Sử dụng Bảng 20 bên dưới. Dùng E(Z) chưa làm tròn để nội suy tuyến tính giữa 2 giá trị liền kề trong bảng. Làm tròn Z đến 2 chữ số thập phân và dùng giá trị Z đã làm tròn này cho các ý (c)–(e). Làm tròn các lượng hàng đến số nguyên gần nhất.`
+    )}</div>
+    <div class="tbl-wrap medium"><table><thead><tr><th colspan="4">${T('Table 20: Service-function reference values E(Z)','Bảng 20: Bảng tra hàm phục vụ chuẩn hóa E(Z)','vi-cell')}</th></tr><tr><th>Z</th><th>E(Z)</th><th>Z</th><th>E(Z)</th></tr></thead><tbody>${tblRows.join('')}</tbody></table></div>
+    `, `<div class="lp-box">
+      <div class="lp-row"><span class="lp-lbl">(a) E(Z) ${Tplain('(3 decimal places)','(3 chữ số thập phân)')}:</span> E(Z) = ${inpInline('v6','ez','0.xxx')}</div>
+      <div class="lp-row"><span class="lp-lbl">(b) Z ${Tplain('(2 decimal places, interpolated)','(2 chữ số thập phân, nội suy)')}:</span> Z = ${inpInline('v6','z','x.xx')}</div>
+      <div class="lp-row"><span class="lp-lbl">(c) ${Tplain('Planned minimum inventory (safety stock S)','Dự trữ tối thiểu kế hoạch (dự trữ bảo hiểm S)')}:</span> S = ${inpInline('v6','S','int')} ${Tplain('units','đv')}</div>
+      <div class="lp-row"><span class="lp-lbl">(d) ${Tplain('Planned maximum inventory (S + Q)','Dự trữ tối đa kế hoạch (S + Q)')}:</span> S + Q = ${inpInline('v6','maxInv','int')} ${Tplain('units','đv')}</div>
+      <div class="lp-row"><span class="lp-lbl">(e) ${Tplain('Reorder point R','Điểm đặt hàng lại R')}:</span> R = ${inpInline('v6','R','int')} ${Tplain('units','đv')}</div>
+    </div>
+    ${renderActionBar('v6')}
+    <div class="solution-box ${solutionOpen['v6']?'show':''}"><h3>💡 ${Tplain('Step-by-Step Solution — Variant V6','Lời giải chi tiết — Biến thể V6')}</h3><ul>
+      <li><b>(a)</b> E(Z) = Q(1 − SL) / σ = ${p.Q} × ${(1 - p.sl/100).toFixed(2)} / ${p.sd} = ${s.ez.toFixed(6)} → <b>${s.ez.toFixed(3)}</b>.</li>
+      <li><b>(b)</b> E(Z) lies between Z<sub>1</sub>=${s.z1.toFixed(2)} (E<sub>1</sub>=${s.e1.toFixed(3)}) and Z<sub>2</sub>=${s.z2.toFixed(2)} (E<sub>2</sub>=${s.e2.toFixed(3)}):<br>Z = ${s.z1.toFixed(2)} + [(${s.e1.toFixed(3)} − ${s.ez.toFixed(6)}) / (${s.e1.toFixed(3)} − ${s.e2.toFixed(3)})] × 0.20 = ${s.zRaw.toFixed(4)} → <b>${s.z.toFixed(2)}</b>.</li>
+      <li><b>(c)</b> Safety stock S = round(${s.z.toFixed(2)} × ${p.sd}) = round(${(s.z * p.sd).toFixed(2)}) = <b>${s.S}</b> units.</li>
+      <li><b>(d)</b> Planned max inventory S + Q = ${s.S} + ${p.Q} = <b>${s.maxInv}</b> units.</li>
+      <li><b>(e)</b> Reorder point R = μ + S = ${p.mean} + ${s.S} = <b>${s.R}</b> units.</li>
+    </ul></div>`);
+}
+
+function renderV7() {
+  const p = problems['v7'], s = solveV7(p);
+  const periods = ['Jan–Feb', 'Mar–Apr', 'May–Jun', 'Jul–Aug', 'Sep–Oct', 'Nov–Dec'];
+  const fullTable = (title, obj) => `
+    <h4>${title} (Total = $${fmt(obj.tot)} · ${obj.feasible ? 'Feasible' : 'INFEASIBLE'})</h4>
+    <div class="tbl-wrap" style="margin:6px 0 12px;"><table><thead><tr><th class="lbl">Metric</th>${periods.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="lbl">Production (000)</td>${obj.prod.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>
+      <tr><td class="lbl">Workforce (FTE)</td>${obj.wf.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>
+      <tr><td class="lbl">Hires / Layoffs</td>${obj.hires.map((h,i)=>`<td>+${h.toFixed(2)} / −${obj.lays[i].toFixed(2)}</td>`).join('')}</tr>
+      <tr><td class="lbl">Ending Inv (000)</td>${obj.endInv.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>
+      <tr><td class="lbl">Days of Supply</td>${obj.dos.map(v=>`<td><b>${v.toFixed(1)}</b></td>`).join('')}</tr>
+    </tbody></table></div>
+    <p style="font-size:0.84rem;margin:0 0 10px;">Regular = $${fmt(obj.regC)} · Hire = $${fmt(obj.hireC)} · Layoff = $${fmt(obj.layC)} · Holding = $${fmt(obj.holdC)} → <b>Total = $${fmt(obj.tot)}</b></p>`;
+
+  return wrapSplit(`
+    <div class="q-header">
+      <div><div class="q-kicker clc">${Tplain('CLC PDF Drill V7 · Questions 5–7 (SOP Chase, Level & Mixed)','Bổ sung PDF CLC V7 · Câu 5–7 (SOP Chiến lược Chase, Level & Mixed)')}</div>
+      <h2 class="q-title">${T('VARIANT V7. SOP Strategies (Chase, Level, Mixed) & Economic Evaluation','BIẾN THỂ V7. Chiến lược SOP (Chase, Level, Mixed) & Đánh giá chi phí','q-vi-sub')}</h2></div>
+      ${renderVariantBadge('v7')}
+    </div>`, `
+    <details class="formula-card"><summary><span>📐 ${Tplain('Quick Formula Reference','Công thức tính nhanh')}</span><span>▾</span></summary><div class="formula-body"><ul>
+      <li>${T('<b>Target End Inv (5 DOS):</b> <code class="math">EndInv_t = 5 × (D_{t+1} / days_{t+1})</code> (use Jan–Feb 28 for Nov–Dec 27!).','<b>Tồn kho mục tiêu (5 ngày):</b> <code class="math">Tồn_t = 5 × (D_{t+1} / số ngày_{t+1})</code> (dùng Jan–Feb 28 cho cuối năm!).')}</li>
+      <li>${T('<b>Block / Period Workforce:</b> <code class="math">WF = Required Prod (000) / (Total Days × 0.1)</code>, where <code class="math">ReqProd = ΣDemand + TargetEnd − OpenInv</code>.','<b>Nhân công FTE theo khối/kỳ:</b> <code class="math">WF = Sản lượng cần (nghìn) / (Tổng ngày × 0,1)</code>, với <code class="math">SL cần = ΣNhu cầu + Tồn cuối − Tồn đầu</code>.')}</li>
+      <li>${T('<b>Costs:</b> Regular = <code class="math">(ΣWF) × c_reg</code>; Hire = <code class="math">(ΣHires) × c_hire</code>; Layoff = <code class="math">(ΣLayoffs) × c_lay</code>; Holding = <code class="math">(ΣEndInv_000) × 1000 × (2 × c_hold_mo)</code>.','<b>Chi phí:</b> Chính thức = <code class="math">(ΣWF)×c_reg</code>; Tuyển = <code class="math">(ΣTuyển)×c_hire</code>; Sa thải = <code class="math">(ΣSa thải)×c_lay</code>; Lưu kho = <code class="math">(ΣTồn nghìn)×1000×(2×c_hold_tháng)</code>.')}</li>
+    </ul></div></details>
+    <div class="exam-para">${T(
+      `Each period contains two months. Historical <b>actual ending inventory</b> (Nov–Dec 2026) is <b>${p.inv0},000 units</b>; initial workforce is <b>${p.wf0} FTEs</b>. (Historical forecast, actual sales, planned production and planned ending inventory were ${p.histForecast}k, ${p.histSales}k, ${p.histPlanProd}k and ${p.histPlanInv}k respectively — use <b>actual inventory</b> as the opening balance.)`,
+      `Mỗi kỳ gồm 2 tháng. <b>Tồn kho thực tế cuối kỳ trước</b> (Nov–Dec 2026) là <b>${p.inv0}.000 sp</b>; nhân công ban đầu là <b>${p.wf0} FTE</b>. (Dự báo, doanh số thực tế, sản lượng kế hoạch và tồn kho kế hoạch kỳ trước lần lượt là ${p.histForecast}k, ${p.histSales}k, ${p.histPlanProd}k và ${p.histPlanInv}k — chỉ dùng <b>tồn kho thực tế</b> làm tồn đầu kỳ.)`
+    )}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl">${T('Period','Kỳ','vi-cell')}</th>${periods.map(x=>`<th>${x} 27</th>`).join('')}<th>Jan–Feb 28</th></tr></thead><tbody>
+      <tr><td class="lbl">${T('Demand (000 units)','Nhu cầu (nghìn sp)','vi-cell')}</td>${p.D.map(v=>`<td><b>${v}</b></td>`).join('')}<td><b>${p.D7}</b></td></tr>
+      <tr><td class="lbl">${T('Working days','Số ngày làm việc','vi-cell')}</td>${p.days.map(v=>`<td>${v}</td>`).join('')}<td>${p.days7}</td></tr>
+    </tbody></table></div>
+    <div class="exam-para rules">${T(
+      `<b>Assumptions &amp; Costs:</b> Productivity = <b>${p.prodRate} units/FTE/day</b> (= 0.1 thousand units/FTE/day), continuous FTEs, no overtime/subcontracting/backorders. Require at least <b>${p.dosTarget} days of supply</b> at every period-end (DOS = EndInv / next period's daily demand).<br>Hiring = <b>$${fmt(p.cHire)}/FTE</b>; Layoffs = <b>$${fmt(p.cLay)}/FTE</b>; Regular labor = <b>$${fmt(p.cReg)}/FTE/period</b>; Holding = <b>$${p.cHoldMo.toFixed(2)}/unit/month</b> charged for <b>2 months</b> on each period's ending inventory (= $${fmt(p.cHoldMo*2000)} per 000 units per period).<br><b>Mixed plan blocks:</b> Constant WF in Jan–Jun (P1–P3), adjust for Jul–Aug (P4), constant WF in Sep–Dec (P5–P6), hitting exactly 5 DOS at the end of P3, P4, and P6. Round worksheet entries to 2 decimals (DOS to 1 decimal); keep full precision for total costs (nearest USD).`,
+      `<b>Giả định &amp; Chi phí:</b> Năng suất = <b>${p.prodRate} sp/FTE/ngày</b> (= 0,1 nghìn sp/FTE/ngày), FTE liên tục, không OT/thuê ngoài/thiếu hàng. Yêu cầu tối thiểu <b>${p.dosTarget} ngày dự trữ (DOS)</b> vào cuối mỗi kỳ (DOS = Tồn cuối / Nhu cầu bình quân ngày kỳ kế tiếp).<br>Tuyển dụng = <b>$${fmt(p.cHire)}/FTE</b>; Sa thải = <b>$${fmt(p.cLay)}/FTE</b>; Lương chính thức = <b>$${fmt(p.cReg)}/FTE/kỳ</b>; Lưu kho = <b>$${p.cHoldMo.toFixed(2)}/sp/tháng</b> tính cho <b>2 tháng</b> trên tồn cuối mỗi kỳ (= $${fmt(p.cHoldMo*2000)} cho mỗi nghìn sp/kỳ).<br><b>Kế hoạch Mixed:</b> Giữ WF cố định giai đoạn Jan–Jun (Kỳ 1–3), điều chỉnh ở Jul–Aug (Kỳ 4), cố định ở Sep–Dec (Kỳ 5–6), sao cho tồn cuối kỳ 3, 4, 6 đúng bằng 5 ngày dự trữ. Làm tròn bảng đến 2 chữ số thập phân (DOS 1 chữ số); giữ nguyên số trung gian khi tính tổng chi phí (USD nguyên).`
+    )}</div>
+    `, `<div class="sub-q">${T('a) Chase Strategy (exact 5 days of supply every period — 2 decimals):','a) Chiến lược Chase (đúng 5 ngày dự trữ mỗi kỳ — 2 chữ số thập phân):')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl">${T('Chase worksheet','Bảng Chase','vi-cell')}</th>${periods.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="lbl">${T('Ending inv (000)','Tồn cuối (nghìn)','vi-cell')}</td>${[0,1,2,3,4,5].map(i=>`<td>${inp('v7',`ci${i}`,'xx.xx')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Production (000)','Sản lượng (nghìn)','vi-cell')}</td>${[0,1,2,3,4,5].map(i=>`<td>${inp('v7',`cp${i}`,'xxx.xx')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Workforce (FTE)','Nhân công (FTE)','vi-cell')}</td>${[0,1,2,3,4,5].map(i=>`<td>${inp('v7',`cw${i}`,'xx.xx')}</td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('b) Level Strategy (constant workforce throughout 2027, 5 DOS at year-end):','b) Chiến lược Level (nhân công cố định cả năm 2027, cuối năm đúng 5 DOS):')}</div>
+    <div class="inline-line">${T(`Constant Workforce = ${inpInline('v7','lw','xx.xx')} FTEs &nbsp;|&nbsp; Minimum DOS across 6 periods = ${inpInline('v7','ldos','x.x')} days`,`Nhân công cố định = ${inpInline('v7','lw','xx.xx')} FTE &nbsp;|&nbsp; DOS nhỏ nhất trong 6 kỳ = ${inpInline('v7','ldos','x.x')} ngày`)}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl">${T('Level Ending Inv','Tồn cuối Level','vi-cell')}</th>${periods.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="lbl">${T('Ending inv (000)','Tồn cuối (nghìn)','vi-cell')}</td>${[0,1,2,3,4,5].map(i=>`<td>${inp('v7',`li${i}`,'xxx.xx')}</td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('c) Mixed Strategy (3 blocks: Jan–Jun, Jul–Aug, Sep–Dec):','c) Chiến lược Mixed (3 giai đoạn: Jan–Jun, Jul–Aug, Sep–Dec):')}</div>
+    <div class="tbl-wrap medium"><table><thead><tr><th>${T('WF Jan–Jun (P1–P3)','WF Jan–Jun (K1–3)','vi-cell')}</th><th>${T('WF Jul–Aug (P4)','WF Jul–Aug (K4)','vi-cell')}</th><th>${T('WF Sep–Dec (P5–P6)','WF Sep–Dec (K5–6)','vi-cell')}</th><th>${T('Min DOS (1dp)','DOS nhỏ nhất','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v7','mw1','xx.xx')}</td><td>${inp('v7','mw2','xx.xx')}</td><td>${inp('v7','mw3','xx.xx')}</td><td>${inp('v7','mdos','x.x')}</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap medium"><table><thead><tr><th>${T('Mixed End Inv P1 (000)','Tồn cuối K1 (nghìn)','vi-cell')}</th><th>${T('Mixed End Inv P2 (000)','Tồn cuối K2 (nghìn)','vi-cell')}</th><th>${T('Mixed End Inv P5 (000)','Tồn cuối K5 (nghìn)','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v7','mi0','xxx.xx')}</td><td>${inp('v7','mi1','xxx.xx')}</td><td>${inp('v7','mi4','xx.xx')}</td></tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('d) Economic Evaluation &amp; Comparison (unrounded worksheet values, nearest USD):','d) Đánh giá &amp; So sánh chi phí (dùng số chưa làm tròn, USD nguyên):')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>${T('Chase Total Cost','Tổng CP Chase','vi-cell')}</th><th>${T('Level Total Cost','Tổng CP Level','vi-cell')}</th><th>${T('Mixed Total Cost','Tổng CP Mixed','vi-cell')}</th><th>${T('Best Plan','PA tối ưu','vi-cell')}</th><th>${T('Saving vs Chase (USD)','Tiết kiệm (USD)','vi-cell')}</th><th>${T('Saving (%)','Tiết kiệm (%)','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v7','tcChase','USD')}</td><td>${inp('v7','tcLevel','USD')}</td><td>${inp('v7','tcMixed','USD')}</td><td>${inp('v7','bestPlan','Mixed')}</td><td>${inp('v7','saveUsd','USD')}</td><td>${inp('v7','savePct','xx.xx%')}</td></tr>
+    </tbody></table></div>
+    ${renderActionBar('v7')}
+    <div class="solution-box ${solutionOpen['v7']?'show':''}"><h3>💡 ${Tplain('Step-by-Step Solution — Variant V7 (Full Worksheets)','Lời giải chi tiết — Biến thể V7 (Đủ 3 bảng chi tiết)')}</h3>
+      ${fullTable('1. Chase Plan', s.chase)}
+      ${fullTable('2. Level Plan', s.level)}
+      ${fullTable('3. Mixed Plan', s.mixed)}
+      <p style="font-size:0.86rem;"><b>Decision:</b> Best feasible plan = <b>${s.bestName}</b> ($${fmt(s.bestTot)}), saving <b>$${fmt(s.saveUsd)}</b> (<b>${s.savePct.toFixed(2)}%</b>) compared to Chase ($${fmt(s.chase.tot)}).</p>
+    </div>`);
+}
+
+function renderV8() {
+  const p = problems['v8'], s = solveV8(p);
+  return wrapSplit(`
+    <div class="q-header">
+      <div><div class="q-kicker clc">${Tplain('CLC PDF Drill V8 · Question 9 (MPS & ATP)','Bổ sung PDF CLC V8 · Câu 9 (MPS & Tính ATP)')}</div>
+      <h2 class="q-title">${T('VARIANT V8. Master Production Schedule (MPS) & Available-to-Promise (ATP)','BIẾN THỂ V8. Lập lịch sản xuất tổng thể (MPS) & Hàng có thể cam kết (ATP)','q-vi-sub')}</h2></div>
+      ${renderVariantBadge('v8')}
+    </div>`, `
+    <details class="formula-card"><summary><span>📐 ${Tplain('Quick Formula Reference','Công thức tính nhanh')}</span><span>▾</span></summary><div class="formula-body"><ul>
+      <li>${T('<b>PAB &amp; MPS:</b> Use <code class="math">max(Forecast, Customer Orders)</code> each period. Schedule smallest multiple of lot size when <code class="math">PrevPAB − Demand &lt; SS</code>.','<b>PAB &amp; MPS:</b> Dùng <code class="math">max(Dự báo, Đơn đặt hàng)</code> mỗi kỳ. Lập MPS (bội số nhỏ nhất) khi <code class="math">PAB trước − Nhu cầu &lt; SS</code>.')}</li>
+      <li>${T('<b>Discrete ATP (Customer Orders ONLY!):</b> Period 1: <code class="math">BegInv + MPS_1 − ΣOrders(until next MPS)</code>. Period t with MPS &gt; 0: <code class="math">MPS_t − ΣOrders(from t until next MPS)</code>. Enter <code class="math">-</code> in periods without MPS (except Period 1).','<b>Discrete ATP (CHỈ trừ Đơn hàng thực tế!):</b> Kỳ 1: <code class="math">Tồn đầu + MPS_1 − ΣĐơn hàng(trước kỳ MPS tiếp)</code>. Kỳ t có MPS &gt; 0: <code class="math">MPS_t − ΣĐơn hàng(từ t đến trước MPS tiếp)</code>. Ghi <code class="math">-</code> ở các kỳ không báo cáo ATP.')}</li>
+      <li>${T('<b>Cumulative ATP:</b> Running sum of Discrete ATP at Period 1 and every MPS receipt period.','<b>Cumulative ATP:</b> Cộng dồn Discrete ATP qua kỳ 1 và các kỳ có MPS.')}</li>
+    </ul></div></details>
+    <div class="exam-para">${T(
+      `Beginning inventory is <b>${p.inv0} units</b>. Use a fixed lot size of <b>${p.lot} units</b> and safety stock of <b>${p.ss} units</b>. In each period, use the greater of forecast and customer orders to calculate projected available balance (PAB). MPS receipts are available before demand; schedule the smallest multiple of ${p.lot} needed to maintain safety stock. Calculate discrete and cumulative ATP using <b>customer orders only</b>, including all on-hand inventory in the initial ATP calculation. Report ATP only in period 1 and periods with MPS receipts (enter <b>-</b> in other periods).`,
+      `Tồn kho đầu kỳ là <b>${p.inv0} sản phẩm</b>. Quy mô lô cố định là <b>${p.lot} sp</b> và dự trữ bảo hiểm là <b>${p.ss} sp</b>. Ở mỗi kỳ, lấy giá trị lớn hơn giữa dự báo và đơn đặt hàng để tính tồn kho khả dụng ước tính (PAB). Hàng MPS sẵn sàng trước khi đáp ứng nhu cầu; lập bội số nhỏ nhất của ${p.lot} để duy trì dự trữ bảo hiểm. Tính ATP rời rạc và ATP tích lũy chỉ dùng <b>đơn đặt hàng thực tế</b>, bao gồm toàn bộ tồn kho đầu kỳ ở kỳ 1. Chỉ báo cáo ATP tại kỳ 1 và các kỳ có MPS (ghi <b>-</b> ở các kỳ còn lại).`
+    )}</div>
+    `, `<div class="tbl-wrap"><table><thead><tr><th class="lbl" style="width:34%">${T('Item','Chỉ tiêu','vi-cell')}</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+      <tr><td class="lbl">${T('Forecast','Dự báo','vi-cell')}</td>${p.F.map(v=>`<td><b>${v}</b></td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Customer orders','Đơn đặt hàng','vi-cell')}</td>${p.O.map(v=>`<td><b>${v}</b></td>`).join('')}</tr>
+      <tr><td class="lbl">${T('PAB','Tồn kho PAB','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v8',`pab${t}`,'int')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('MPS receipts','Lượng nhận MPS','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v8',`mps${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Discrete ATP','ATP rời rạc','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v8',`datp${t}`,'-')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Cumulative ATP','ATP tích lũy','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v8',`catp${t}`,'-')}</td>`).join('')}</tr>
+    </tbody></table></div>
+    ${renderActionBar('v8')}
+    <div class="solution-box ${solutionOpen['v8']?'show':''}"><h3>💡 ${Tplain('Step-by-Step Solution — Variant V8','Lời giải chi tiết — Biến thể V8')}</h3><ul>
+      ${[0,1,2,3,4].map(t=>{const prev=t===0?p.inv0:s.pab[t-1];return`<li><b>Period ${t+1}:</b> Demand = max(${p.F[t]}, ${p.O[t]}) = ${s.effDem[t]}; ${prev} − ${s.effDem[t]} = ${prev-s.effDem[t]} (vs SS=${p.ss}) → MPS = <b>${s.mps[t]}</b>, PAB = <b>${s.pab[t]}</b>.</li>`;}).join('')}
+      <li><b>Discrete ATP:</b> ${[0,1,2,3,4].map(t=>`P${t+1}: <b>${s.dAtp[t]===null?'-':s.dAtp[t]}</b>`).join(' · ')}.</li>
+      <li><b>Cumulative ATP:</b> ${[0,1,2,3,4].map(t=>`P${t+1}: <b>${s.cAtp[t]===null?'-':s.cAtp[t]}</b>`).join(' · ')}.</li>
+    </ul></div>`);
+}
+
+function renderV9() {
+  const p = problems['v9'], s = solveV9(p);
+  return wrapSplit(`
+    <div class="q-header">
+      <div><div class="q-kicker clc">${Tplain('CLC PDF Drill V9 · Question 10 (2-Level MRP)','Bổ sung PDF CLC V9 · Câu 10 (MRP 2 cấp)')}</div>
+      <h2 class="q-title">${T('VARIANT V9. Material Requirements Planning (MRP — 2 Levels)','BIẾN THỂ V9. Hoạch định nhu cầu vật tư (MRP 2 cấp: Cụm A & Linh kiện A1)','q-vi-sub')}</h2></div>
+      ${renderVariantBadge('v9')}
+    </div>`, `
+    <details class="formula-card"><summary><span>📐 ${Tplain('Key Trap: Parent Lead-Time Offset!','Bẫy hay sai: Dịch lùi Lead Time của thành phẩm ABC!')}</span><span>▾</span></summary><div class="formula-body"><ul>
+      <li>${T('ABC MPS shows <b>completions</b>, and ABC has <b>1-period lead time</b> → ABC planned releases shift <b>1 period earlier</b>! So Subassembly A Gross Requirements = shifted ABC completions (NOT the same period!).','Bảng MPS của ABC là <b>lượng hoàn thành</b>, có <b>lead time = 1 kỳ</b> → phải dịch trái <b>1 kỳ</b> để ra Gross Requirements của Cụm A!')}</li>
+      <li>${T('<b>Net Requirements with Safety Stock:</b> If <code class="math">PrevPAB + SR − GR &lt; SS</code>, then <code class="math">NR = SS − (PrevPAB + SR − GR)</code>, and <code class="math">PORec = ceil(NR / Lot) × Lot</code>.','<b>Nhu cầu ròng khi có SS:</b> Nếu <code class="math">PAB trước + SR − GR &lt; SS</code> thì <code class="math">NR = SS − (PAB trước + SR − GR)</code>, <code class="math">PORec = bội số nhỏ nhất ≥ NR</code>.')}</li>
+    </ul></div></details>
+    <div class="exam-para">${T(
+      `Product ABC consists of <b>${p.bomA} unit</b> of subassembly A (plus B and C). Subassembly A consists of <b>${p.bomA1} unit(s)</b> of component A1 (plus A2 and A3). ABC has a <b>1-period lead time</b>, and its MPS specifies <b>completion quantities</b>. Each component is required at its immediate parent's planned release. All scheduled receipts are zero. Use fixed lot multiples, maintain safety stock at the end of each period, and assume no requirements beyond period 5.`,
+      `Sản phẩm ABC gồm <b>${p.bomA} cụm chi tiết A</b> (cùng B, C). Cụm A gồm <b>${p.bomA1} linh kiện A1</b> (cùng A2, A3). ABC có <b>thời gian thực hiện 1 kỳ</b> và bảng MPS cho <b>lượng hoàn thành</b>. Mỗi bộ phận được yêu cầu tại thời điểm phát lệnh sản xuất của cấp cha trực tiếp. Toàn bộ SR bằng 0. Dùng bội số cỡ lô cố định, duy trì dự trữ bảo hiểm cuối mỗi kỳ, không có nhu cầu sau kỳ 5.`
+    )}</div>
+    <div class="tbl-wrap medium"><table><thead><tr><th class="lbl" style="width:42%">${T('Item','Chỉ tiêu','vi-cell')}</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+      <tr><td class="lbl">${T('ABC – MPS completions','ABC – Hoàn thành MPS','vi-cell')}</td>${p.mps.map(v=>`<td><b>${v}</b></td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="exam-para rules">${T(
+      `<b>Subassembly A:</b> beginning inventory <b>${p.A.inv0}</b>, lead time <b>1</b>, lot multiple <b>${p.A.lot}</b>, safety stock <b>${p.A.ss}</b>.<br><b>Component A1:</b> beginning inventory <b>${p.A1.inv0}</b>, lead time <b>1</b>, lot multiple <b>${p.A1.lot}</b>, safety stock <b>${p.A1.ss}</b>. (Enter 0 when none.)`,
+      `<b>Cụm chi tiết A:</b> tồn đầu kỳ <b>${p.A.inv0}</b>, lead time <b>1</b>, bội số lô <b>${p.A.lot}</b>, dự trữ bảo hiểm <b>${p.A.ss}</b>.<br><b>Linh kiện A1:</b> tồn đầu kỳ <b>${p.A1.inv0}</b>, lead time <b>1</b>, bội số lô <b>${p.A1.lot}</b>, dự trữ bảo hiểm <b>${p.A1.ss}</b>. (Ghi 0 nếu không phát sinh.)`
+    )}</div>
+    `, `<div class="sub-q">${T('a) MRP worksheet for Subassembly A:','a) Bảng MRP cho Cụm chi tiết A:')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl" style="width:38%">Subassembly A</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+      <tr><td class="lbl">${T('Gross requirements','Tổng yêu cầu','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`a_gr_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Scheduled receipts','Dự kiến tiếp nhận','vi-cell')}</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td class="lbl">${T('Projected available balance','Tồn kho ước tính (PAB)','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`a_pab_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Net requirements','Nhu cầu ròng','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`a_nr_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Planned order receipts','Tiếp nhận kế hoạch','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`a_rec_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Planned order releases','Công bố đặt hàng','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`a_rel_${t}`,'0')}</td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('b) MRP worksheet for Component A1:','b) Bảng MRP cho Linh kiện A1:')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl" style="width:38%">Component A1</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+      <tr><td class="lbl">${T('Gross requirements','Tổng yêu cầu','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`c_gr_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Scheduled receipts','Dự kiến tiếp nhận','vi-cell')}</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td class="lbl">${T('Projected available balance','Tồn kho ước tính (PAB)','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`c_pab_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Net requirements','Nhu cầu ròng','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`c_nr_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Planned order receipts','Tiếp nhận kế hoạch','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`c_rec_${t}`,'0')}</td>`).join('')}</tr>
+      <tr><td class="lbl">${T('Planned order releases','Công bố đặt hàng','vi-cell')}</td>${[0,1,2,3,4].map(t=>`<td>${inp('v9',`c_rel_${t}`,'0')}</td>`).join('')}</tr>
+    </tbody></table></div>
+    ${renderActionBar('v9')}
+    <div class="solution-box ${solutionOpen['v9']?'show':''}"><h3>💡 ${Tplain('Step-by-Step Solution — Variant V9','Lời giải chi tiết — Biến thể V9')}</h3><ul>
+      <li><b>Subassembly A (shift ABC MPS left 1 period):</b> GR = <b>[${s.A.gr.join(', ')}]</b> → PAB = <b>[${s.A.pab.join(', ')}]</b>, NR = <b>[${s.A.nr.join(', ')}]</b>, PORec = <b>[${s.A.porec.join(', ')}]</b>, PORel = <b>[${s.A.porel.join(', ')}]</b>.</li>
+      <li><b>Component A1 (GR = ${p.bomA1} × PORel(A)):</b> GR = <b>[${s.A1.gr.join(', ')}]</b> → PAB = <b>[${s.A1.pab.join(', ')}]</b>, NR = <b>[${s.A1.nr.join(', ')}]</b>, PORec = <b>[${s.A1.porec.join(', ')}]</b>, PORel = <b>[${s.A1.porel.join(', ')}]</b>.</li>
+    </ul></div>`);
+}
+
+function renderV10() {
+  const p = problems['v10'], s = solveV10(p);
+  return wrapSplit(`
+    <div class="q-header">
+      <div><div class="q-kicker clc">${Tplain('CLC PDF Drill V10 · Questions 3, 4 & 13 (Quick Trio)','Bổ sung PDF CLC V10 · Câu 3, 4 & 13 (Bộ 3 câu ngắn ăn điểm)')}</div>
+      <h2 class="q-title">${T('VARIANT V10. Simple Exponential Smoothing, Pyramid Forecasting & Basic EOQ','BIẾN THỂ V10. San bằng mũ giản đơn, Dự báo Kim tự tháp & EOQ cơ bản','q-vi-sub')}</h2></div>
+      ${renderVariantBadge('v10')}
+    </div>`, `
+    <details class="formula-card"><summary><span>📐 ${Tplain('Quick Formula Reference','Công thức tính nhanh')}</span><span>▾</span></summary><div class="formula-body"><ul>
+      <li>${T('<b>(a) SES:</b> <code class="math">ESF_5 = avg(A_1..A_4)</code>; <code class="math">ESF_{t+1} = α·A_t + (1−α)·ESF_t</code>. All 4 quarters of 2027 equal <code class="math">ESF_{13}</code>.','<b>(a) San bằng mũ:</b> <code class="math">ESF_5 = TB(A_1..A_4)</code>; <code class="math">ESF_{t+1} = α·A_t + (1−α)·ESF_t</code>. Cả 4 quý năm 2027 đều bằng <code class="math">ESF_{13}</code>.')}</li>
+      <li>${T('<b>(b) Pyramid:</b> <code class="math">InitRev = Σ(Price_i × Qty_i)</code>; <code class="math">Factor k = TargetRev / InitRev</code>; <code class="math">Final Line Vol = round(k × ΣInitQty_line)</code>.','<b>(b) Kim tự tháp:</b> <code class="math">DT ban đầu = Σ(Giá × SL)</code>; <code class="math">Hệ số k = DT mục tiêu / DT ban đầu</code>; <code class="math">SL dòng sp = round(k × ΣSL dòng)</code>.')}</li>
+      <li>${T('<b>(c) Basic EOQ:</b> <code class="math">Q* = √(2DS/H)</code>; <code class="math">Min Cost = √(2DSH)</code>.','<b>(c) EOQ cơ bản:</b> <code class="math">Q* = √(2DS/H)</code>; <code class="math">Tổng CP tối thiểu = √(2DSH)</code>.')}</li>
+    </ul></div></details>
+    <div class="exam-para">${T(
+      `<b>(a) Simple Exponential Smoothing (PDF Q3):</b> Historical quarterly sales for 2024–2026 (quarters 1–12) are given below. Use <b>α = ${p.ses.alpha}</b> and <b>ESF<sub>5</sub></b> equal to the average actual sales of quarters 1–4. Forecast all four quarters of 2027 from the end of 2026 without updating with actual sales in 2027.`,
+      `<b>(a) San bằng mũ giản đơn (PDF Câu 3):</b> Doanh số 12 quý (2024–2026) cho dưới bảng. Dùng <b>α = ${p.ses.alpha}</b> và <b>ESF<sub>5</sub></b> bằng trung bình doanh số thực tế quý 1–4. Dự báo cả 4 quý năm 2027 từ cuối năm 2026 không cập nhật số thực tế năm 2027.`
+    )}</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="lbl">${T('Quarter index','Kỳ (Quý)','vi-cell')}</th>${p.ses.sales.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="lbl">${T('Actual sales','Doanh số','vi-cell')}</td>${p.ses.sales.map(v=>`<td><b>${v}</b></td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="exam-para">${T(
+      `<b>(b) Pyramid Forecasting (PDF Q4):</b> ABC Company sells two product lines X and Y. Senior management agrees on an aggregate revenue forecast of <b>VND ${fmt(p.pyr.targetRev)}</b>. Apply roll-up and force-down using the same proportional adjustment factor for all four products. Keep intermediate quantities unrounded and round each final line total to the nearest whole unit.`,
+      `<b>(b) Dự báo Kim tự tháp (PDF Câu 4):</b> Công ty ABC bán 2 dòng sản phẩm X và Y. Ban lãnh đạo thống nhất doanh thu tổng mục tiêu là <b>${fmt(p.pyr.targetRev)} VND</b>. Áp dụng cuộn lên (roll-up) và phân bổ xuống (force-down) với cùng hệ số điều chỉnh tỷ lệ cho cả 4 sản phẩm. Giữ số trung gian không làm tròn, làm tròn tổng từng dòng sản phẩm đến số nguyên.`
+    )}</div>
+    <div class="tbl-wrap medium"><table><thead><tr><th>${T('Line','Dòng','vi-cell')}</th><th>${T('Product','SP','vi-cell')}</th><th>${T('Price (VND)','Giá (VND)','vi-cell')}</th><th>${T('Initial forecast (units)','Dự báo ban đầu (sp)','vi-cell')}</th></tr></thead><tbody>
+      ${p.pyr.items.map(it=>`<tr><td><b>${it.line}</b></td><td>${it.code}</td><td>${it.p}</td><td><b>${it.q}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="exam-para rules">${T(
+      `<b>(c) Basic EOQ (PDF Q13):</b> Demand during Q1 2027 is <b>D = ${fmt(p.eoq.D)} units</b>, ordering cost is <b>S = USD ${p.eoq.S}/order</b>, and carrying cost is <b>H = USD ${p.eoq.H}/unit/quarter</b>. Find the optimal order quantity Q* and minimum quarterly ordering + holding cost.`,
+      `<b>(c) EOQ cơ bản (PDF Câu 13):</b> Nhu cầu Q1/2027 là <b>D = ${fmt(p.eoq.D)} sp</b>, chi phí đặt hàng <b>S = ${p.eoq.S} USD/đơn</b>, chi phí lưu kho <b>H = ${p.eoq.H} USD/sp/quý</b>. Tìm cỡ lô tối ưu Q* và tổng chi phí đặt hàng + lưu kho tối thiểu trong quý.`
+    )}</div>
+    `, `<div class="sub-q">${T('a) Simple Exponential Smoothing results:','a) Kết quả San bằng mũ giản đơn:')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>ESF<sub>5</sub> (2dp)</th><th>ESF<sub>9</sub> (2dp)</th><th>ESF<sub>13</sub> (2dp)</th><th>${T('2027 Quarterly Forecast (int)','Dự báo mỗi quý 2027 (nguyên)','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v10','esf5','xx.xx')}</td><td>${inp('v10','esf9','xx.xx')}</td><td>${inp('v10','esf13','xx.xx')}</td><td>${inp('v10','esfR','int')}</td></tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('b) Pyramid Forecasting results:','b) Kết quả Dự báo Kim tự tháp:')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>${T('Initial Total Rev (VND)','Tổng DT ban đầu','vi-cell')}</th><th>${T('Adj. Factor k (3dp)','Hệ số điều chỉnh k (3dp)','vi-cell')}</th><th>${T('Final Line X (units)','Sản lượng dòng X','vi-cell')}</th><th>${T('Final Line Y (units)','Sản lượng dòng Y','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v10','initRev','int')}</td><td>${inp('v10','pyrK','x.xxx')}</td><td>${inp('v10','volX','int')}</td><td>${inp('v10','volY','int')}</td></tr>
+    </tbody></table></div>
+    <div class="sub-q">${T('c) Basic EOQ results:','c) Kết quả EOQ cơ bản:')}</div>
+    <div class="tbl-wrap compact"><table><thead><tr><th>${T('Optimal Order Qty Q* (units)','Cỡ lô tối ưu Q* (sp)','vi-cell')}</th><th>${T('Min Quarterly Cost (USD)','Tổng CP tối thiểu (USD)','vi-cell')}</th></tr></thead><tbody>
+      <tr><td>${inp('v10','eoqQ','int')}</td><td>${inp('v10','eoqTC','int')}</td></tr>
+    </tbody></table></div>
+    ${renderActionBar('v10')}
+    <div class="solution-box ${solutionOpen['v10']?'show':''}"><h3>💡 ${Tplain('Step-by-Step Solution — Variant V10','Lời giải chi tiết — Biến thể V10')}</h3><ul>
+      <li><b>(a) SES (α=${p.ses.alpha}):</b> ESF<sub>5</sub> = <b>${s.ses.esf[5].toFixed(2)}</b>; ${[6,7,8,9,10,11,12,13].map(k=>`ESF<sub>${k}</sub>=${s.ses.esf[k].toFixed(2)}`).join(' → ')} → 2027 forecast (all 4 quarters) = <b>${s.ses.f2027Round}</b> units.</li>
+      <li><b>(b) Pyramid:</b> Initial Rev = ${p.pyr.items.map((it,i)=>`${it.p}×${it.q}`).join(' + ')} = <b>${fmt(s.pyr.initRev)}</b>; Factor k = ${fmt(p.pyr.targetRev)} / ${fmt(s.pyr.initRev)} = <b>${s.pyr.k.toFixed(4)}</b> (3dp: ${s.pyr.k.toFixed(3)}).<br>Line X = ${s.pyr.qXInit} × k = ${s.pyr.volXExact.toFixed(2)} → <b>${s.pyr.volX}</b> units; Line Y = ${s.pyr.qYInit} × k = ${s.pyr.volYExact.toFixed(2)} → <b>${s.pyr.volY}</b> units.</li>
+      <li><b>(c) EOQ:</b> Q* = √(2 × ${fmt(p.eoq.D)} × ${p.eoq.S} / ${p.eoq.H}) = <b>${Math.round(s.eoq.Q)}</b> units; TC* = √(2 × ${fmt(p.eoq.D)} × ${p.eoq.S} × ${p.eoq.H}) = <b>$${fmt(s.eoq.TC)}</b>.</li>
+    </ul></div>`);
+}
+
+// =============================================================================
 // 9. EXPANDED EN–VI GLOSSARY (Q1–Q4 + V1–V5)
 // =============================================================================
 const GLOSSARY = [
@@ -2238,7 +2931,18 @@ const GLOSSARY = [
   { q:'V5', en:'Reorder point (R) & Safety stock (S)', vi:'Điểm đặt hàng lại (R) và Dự trữ bảo hiểm (S)' },
   { q:'V5', en:'Cycle Service Level (CSL = P(d ≤ R))', vi:'Xác suất không thiếu hàng mỗi chu kỳ' },
   { q:'V5', en:'Expected shortage per cycle', vi:'Lượng thiếu hụt kỳ vọng mỗi chu kỳ' },
-  { q:'V5', en:'Unit fill rate (SL = 1 − E[short]/Q)', vi:'Tỷ lệ đáp ứng nhu cầu theo đơn vị sản phẩm' }
+  { q:'V5', en:'Unit fill rate (SL = 1 − E[short]/Q)', vi:'Tỷ lệ đáp ứng nhu cầu theo đơn vị sản phẩm' },
+  { q:'Q4', en:'Interval multiplier m_i (Excel: round UP vs CLC PDF: round NEAREST)', vi:'Hệ số khoảng cách m_i (Đề Excel: làm tròn LÊN; PDF CLC: làm tròn GẦN NHẤT)' },
+  { q:'V6', en:'Service function E(Z) & Linear interpolation', vi:'Hàm phục vụ chuẩn hóa E(Z) & Nội suy tuyến tính' },
+  { q:'V6', en:'Planned minimum / maximum inventory (S, S + Q)', vi:'Dự trữ tối thiểu (S) / tối đa kế hoạch (S + Q)' },
+  { q:'V7', en:'Chase / Level / Mixed SOP strategy', vi:'Chiến lược theo đuổi / san bằng / hỗn hợp trong SOP' },
+  { q:'V7', en:'Full-time equivalent (FTE) & Days of supply (DOS)', vi:'Nhân công quy đổi toàn thời gian (FTE) & Số ngày dự trữ' },
+  { q:'V8', en:'Available-to-Promise (Discrete & Cumulative ATP)', vi:'Lượng hàng có thể cam kết (ATP rời rạc & tích lũy)' },
+  { q:'V8', en:'Projected Available Balance (PAB)', vi:'Tồn kho khả dụng ước tính cuối kỳ' },
+  { q:'V9', en:'Parent planned order release (Lead-time offset)', vi:'Công bố lệnh sản xuất cấp cha (dịch lùi theo Lead Time)' },
+  { q:'V10', en:'Simple exponential smoothing (SES, α)', vi:'San bằng mũ giản đơn (hệ số san bằng α)' },
+  { q:'V10', en:'Pyramid forecasting (Roll-up & Force-down)', vi:'Dự báo kim tự tháp (Cuộn lên & Phân bổ xuống)' },
+  { q:'V10', en:'Economic Order Quantity (Basic EOQ)', vi:'Quy mô đặt hàng kinh tế cơ bản (EOQ)' }
 ];
 
 function openGlossary() { document.getElementById('glossaryModal').classList.add('open'); renderGlossary(); document.getElementById('glossSearch').focus(); }
@@ -2249,7 +2953,7 @@ function renderGlossary() {
   document.getElementById('glossaryBody').innerHTML = `
     <div class="tbl-wrap" style="margin:0;"><table>
       <thead><tr><th style="width:12%">Part</th><th class="lbl" style="width:44%">English Exam Term</th><th class="lbl" style="width:44%">Nghĩa Tiếng Việt</th></tr></thead>
-      <tbody>${rows.map(r=>`<tr><td><span class="tag ${r.q.startsWith('V')?'var':''}">${r.q}</span></td><td class="lbl"><b>${r.en}</b></td><td class="lbl">${r.vi}</td></tr>`).join('')}</tbody>
+      <tbody>${rows.map(r=>{const c=CLC_KEYS.includes(r.q.toLowerCase())?'clc':(r.q.startsWith('V')?'var':'');return`<tr><td><span class="tag ${c}">${r.q}</span></td><td class="lbl"><b>${r.en}</b></td><td class="lbl">${r.vi}</td></tr>`;}).join('')}</tbody>
     </table></div>`;
 }
 
@@ -2287,6 +2991,11 @@ function genByKey(k, mode) {
   if (k === 'v3') return genV3(mode);
   if (k === 'v4') return genV4(mode);
   if (k === 'v5') return genV5();
+  if (k === 'v6') return genV6(mode);
+  if (k === 'v7') return genV7();
+  if (k === 'v8') return genV8(mode);
+  if (k === 'v9') return genV9(mode);
+  if (k === 'v10') return genV10();
 }
 
 function loadPreset(name) {
@@ -2318,7 +3027,7 @@ function resetAllInputs() {
 }
 
 function renderQuestion() {
-  const map = { '1':renderQ1, '2':renderQ2, '3':renderQ3, '4':renderQ4, 'v1':renderV1, 'v2':renderV2, 'v3':renderV3, 'v4':renderV4, 'v5':renderV5 };
+  const map = { '1':renderQ1, '2':renderQ2, '3':renderQ3, '4':renderQ4, 'v1':renderV1, 'v2':renderV2, 'v3':renderV3, 'v4':renderV4, 'v5':renderV5, 'v6':renderV6, 'v7':renderV7, 'v8':renderV8, 'v9':renderV9, 'v10':renderV10 };
   document.getElementById('questionArea').innerHTML = map[activeQ]();
   bindSplitHandle();
 }
