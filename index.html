@@ -827,7 +827,118 @@ th.lbl { font-weight: 740; }
 .tag.var { background: var(--amber-bg); color: var(--gold-ink); border-color: var(--gold-border); }
 .tag.clc { background: #eef4fb; color: #1d4e89; border-color: #c5d9ef; }
 
+/* Mock Exam Mode */
+.exam-btn {
+  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 0.83rem;
+  font-weight: 760;
+  background: var(--gold);
+  color: #fff;
+  border: 1px solid #966614;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(176, 122, 24, 0.25);
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+.exam-btn:hover { background: #966614; }
+.exam-btn.active { background: var(--red); border-color: #8f1d1d; box-shadow: 0 2px 8px rgba(185, 28, 28, 0.28); }
+.exam-bar {
+  display: none;
+  background: #fffdf7;
+  border-bottom: 2px solid var(--gold-border);
+  box-shadow: 0 4px 14px rgba(20, 61, 48, 0.07);
+  position: sticky;
+  top: 67px;
+  z-index: 35;
+}
+.exam-bar.show { display: block; }
+.exam-bar-inner {
+  width: min(1340px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.exam-nav-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.exam-pill {
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 720;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+.exam-pill:hover { border-color: var(--forest); background: var(--mint); }
+.exam-pill.cur { background: var(--forest); border-color: var(--forest); color: #fff; }
+.exam-pill.done:not(.cur) { background: var(--mint); border-color: var(--mint-border); color: var(--forest-dark); }
+.exam-pill .ep-cnt { font-size: 0.74rem; opacity: 0.88; font-variant-numeric: tabular-nums; }
+.exam-timer-big {
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: var(--mint);
+  border: 1px solid var(--mint-border);
+  color: var(--forest-dark);
+}
+.exam-timer-big.warn { background: var(--amber-bg); border-color: var(--gold-border); color: var(--gold-ink); }
+.exam-timer-big.danger { background: var(--rose); border-color: #f5b5b5; color: var(--red); }
+.exam-scorecard {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbf8 100%);
+  border: 2px solid var(--forest);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.exam-score-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.exam-score-big { font-size: 2rem; font-weight: 850; color: var(--forest); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.exam-score-sub { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+.exam-opt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 10px 0 16px; }
+.exam-opt {
+  text-align: left;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  transition: all 0.14s ease;
+}
+.exam-opt:hover { border-color: var(--forest); background: var(--paper); }
+.exam-opt.sel { border-color: var(--forest); background: var(--mint); box-shadow: inset 0 0 0 1px var(--forest); }
+.exam-opt strong { display: block; font-size: 0.88rem; color: var(--ink); }
+.exam-opt span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.exam-time-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.exam-time-btn {
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 720;
+  color: var(--ink);
+}
+.exam-time-btn.sel { background: var(--forest); border-color: var(--forest); color: #fff; }
+.exam-chk { display: flex; align-items: center; gap: 9px; font-size: 0.87rem; color: var(--ink); margin: 6px 0 18px; cursor: pointer; }
+.exam-chk input { width: 17px; height: 17px; accent-color: var(--forest); }
+body.exam-running details.formula-card { display: none !important; }
+body.exam-running .exam-lock-hide { display: none !important; }
+
 @media (max-width: 980px) {
+  .exam-bar { top: 0; position: relative; }
+  .exam-bar-inner { width: min(1340px, calc(100% - 28px)); }
+  .exam-opt-grid { grid-template-columns: 1fr; }
   .wrap { width: min(1340px, calc(100% - 28px)); }
   .shell { grid-template-columns: 1fr; gap: 18px; padding-top: 18px; }
   .resizer { display: none; }
@@ -875,10 +986,23 @@ th.lbl { font-weight: 740; }
         <span class="mastery-dot"></span>
         <span id="totalScoreBadge">0.00 / 9.00 pts</span>
       </div>
+      <button class="exam-btn" id="mockExamBtn" onclick="openExamModal()">📝 <span id="mockBtnTxt">Thi thử 4 câu</span></button>
       <button class="top-link" onclick="openGlossary()">📖 <span id="glossBtnTxt">EN–VI Glossary</span></button>
     </div>
   </div>
 </header>
+
+<!-- Sticky Mock Exam Bar (Q1–Q4) -->
+<div class="exam-bar" id="examBar">
+  <div class="exam-bar-inner">
+    <div class="exam-nav-pills" id="examNavPills"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="exam-timer-big" id="examTimerBig">⏱ 75:00</span>
+      <button class="primary" id="examSubmitBtn" onclick="submitMockExam()">✓ Nộp bài &amp; Chấm điểm</button>
+      <button class="ghost-btn" id="examExitBtn" onclick="exitMockExam()">✕ Thoát thi thử</button>
+    </div>
+  </div>
+</div>
 
 <div class="wrap">
   <div class="shell" id="mainShell">
@@ -924,6 +1048,7 @@ th.lbl { font-weight: 740; }
       </div>
 
       <div class="side-block side-actions">
+        <button class="exam-btn" style="width:100%;justify-content:center;" onclick="openExamModal()" id="sideMockBtn">📝 Thi thử 4 câu (Tính giờ)</button>
         <button class="primary" onclick="checkAllCore()" id="checkAllBtn">✓ Grade Final Q1–Q4</button>
         <button class="ghost-btn" onclick="resetAllInputs()" id="resetAllBtn">↺ Clear All Inputs</button>
       </div>
@@ -932,9 +1057,55 @@ th.lbl { font-weight: 740; }
     <div class="resizer" id="dragResizer" title="Kéo trái/phải để chỉnh tỉ lệ cột đề thi"></div>
 
     <main>
+      <section id="examScorecardArea"></section>
       <section class="hero" id="examHero"></section>
       <section class="panel" id="questionArea"></section>
     </main>
+  </div>
+</div>
+
+<!-- Mock Exam Setup Modal -->
+<div class="modal-backdrop" id="examModal" onclick="if(event.target===this) closeExamModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head">
+      <h2 id="examModalTitle">📝 Chế độ Thi Thử 4 Câu (Q1–Q4 · 9,0 điểm)</h2>
+      <button class="ghost-btn" onclick="closeExamModal()">✕ Đóng</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:0.86rem;font-weight:740;color:var(--forest);" id="examSrcLbl">1. Chọn bộ đề cho 4 câu thi thử:</div>
+      <div class="exam-opt-grid" id="examSrcGrid">
+        <button class="exam-opt sel" data-src="safe" onclick="pickExamSrc('safe')">
+          <strong>🛡️ Đề đổi số mới — Chuẩn</strong>
+          <span>Số liệu mới không bẫy, sát đề thi gốc</span>
+        </button>
+        <button class="exam-opt" data-src="trap" onclick="pickExamSrc('trap')">
+          <strong>⚡ Đề đổi số mới — Có bẫy</strong>
+          <span>Có bẫy BOM=3, nhiều lô, đảo i* (Câu 4)</span>
+        </button>
+        <button class="exam-opt" data-src="official" onclick="pickExamSrc('official')">
+          <strong>📄 Đề gốc Excel 2026</strong>
+          <span>Nguyên văn số liệu file KHH cuối kì I 2026</span>
+        </button>
+        <button class="exam-opt" data-src="custom" onclick="pickExamSrc('custom')">
+          <strong>📋 Bộ đề Custom 2</strong>
+          <span>Bộ đề luyện thứ 2 (Hải Đăng, Hòa Bình...)</span>
+        </button>
+      </div>
+      <div style="font-size:0.86rem;font-weight:740;color:var(--forest);" id="examTimeLbl">2. Thời gian làm bài (4 câu tính toán):</div>
+      <div class="exam-time-row" id="examTimeRow">
+        <button class="exam-time-btn" data-min="60" onclick="pickExamMin(60)">60 phút (Ép tốc độ)</button>
+        <button class="exam-time-btn sel" data-min="75" onclick="pickExamMin(75)">75 phút (Để 15p viết Câu 5)</button>
+        <button class="exam-time-btn" data-min="90" onclick="pickExamMin(90)">90 phút (Full giờ thi)</button>
+      </div>
+      <label class="exam-chk">
+        <input type="checkbox" id="examHideFormulas" checked>
+        <span><b>Chế độ phòng thi thật:</b> Ẩn khung công thức &amp; đáp án cho đến khi bấm Nộp bài</span>
+      </label>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="ghost-btn" onclick="closeExamModal()">Hủy</button>
+        <button class="primary" onclick="startMockExam()">▶ Bắt đầu thi thử ngay</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -981,6 +1152,12 @@ ALL_KEYS.forEach(k => {
 
 let timerSec = 90 * 60;
 let timerInterval = null;
+let examMode = 'off'; // 'off' | 'running' | 'submitted'
+let examCfg = { src: 'safe', minutes: 75, hideFormulas: true };
+let examTotalSec = 75 * 60;
+let examRemainSec = 75 * 60;
+let examInterval = null;
+let examUsedSec = 0;
 
 function T(en, vi, cls = 'vi-inline') {
   if (lang === 'en') return en;
@@ -2203,8 +2380,9 @@ function inp(qKey, id, ph = '') {
     cls += res.ok ? ' correct' : ' wrong';
     fbHtml = res.ok ? `<span class="fb ok">✓</span>` : `<span class="fb err">${res.display}</span>`;
   }
+  const effectivePh = (examMode === 'running') ? '' : ph;
   return `<input class="${cls}" type="text" inputmode="decimal" autocomplete="off"
-    value="${val.replace(/"/g, '&quot;')}" placeholder="${ph}"
+    value="${val.replace(/"/g, '&quot;')}" placeholder="${effectivePh}"
     oninput="onInputChange('${qKey}', '${id}', this.value)"
     onkeydown="handleKey(event)">${fbHtml}`;
 }
@@ -2215,6 +2393,10 @@ function inpInline(qKey, id, ph = '') {
 
 function onInputChange(qKey, id, value) {
   userInputs[qKey][id] = value;
+  if (examMode === 'running') {
+    renderExamBar();
+    return;
+  }
   if (checkedState[qKey]) {
     checkedState[qKey] = false;
     scores[qKey] = null;
@@ -2236,6 +2418,20 @@ function handleKey(e) {
 }
 
 function renderHero() {
+  if (examMode === 'running') {
+    document.getElementById('examHero').innerHTML = `
+      <div class="section-label">${Tplain('NATIONAL ECONOMICS UNIVERSITY · SCHOOL OF BUSINESS – SCHOOL OF TRADE AND INTERNATIONAL ECONOMICS', 'ĐẠI HỌC KINH TẾ QUỐC DÂN · TRƯỜNG KINH DOANH – VIỆN THƯƠNG MẠI VÀ KINH TẾ QUỐC TẾ')}</div>
+      <h1>${Tplain('FINAL EXAMINATION — LOGISTICS SYSTEM PLANNING AND CONTROL', 'ĐỀ THI KẾT THÚC HỌC PHẦN — KẾ HOẠCH HÓA VÀ ĐIỀU KHIỂN HỆ THỐNG LOGISTICS')}</h1>
+      <div class="hero-sub">${Tplain(`Time allowed: ${examCfg.minutes} minutes (Questions 1–4 · 9.0 points) · Handheld calculator only`, `Thời gian làm bài: ${examCfg.minutes} phút (Câu 1–4 · 9,0 điểm) · Chỉ sử dụng máy tính cầm tay`)}</div>
+      <details class="hero-inst" open>
+        <summary><span>${Tplain('EXAM INSTRUCTIONS','HƯỚNG DẪN LÀM BÀI')}</span><span>▾</span></summary>
+        <p>${T(
+          '<b>INSTRUCTIONS:</b> Questions 1–4: Record only the answers in the blank cells; there is no need to show calculation steps. Question 5: Write an essay response on a separate answer sheet. Use a standard handheld calculator; do not use Excel or optimization software. Do not round intermediate numbers unless otherwise specified in the exam; round final answers according to each requirement.',
+          '<b>HƯỚNG DẪN:</b> Câu 1-4: Chỉ ghi đáp án vào các ô trống, không cần trình bày cách tính. Câu 5: Trả lời tự luận trên giấy làm bài riêng. Sử dụng máy tính cầm tay thông thường; không sử dụng Excel hoặc phần mềm tối ưu hóa. Không làm tròn số trung gian, trừ trường hợp đề bài quy định khác; làm tròn đáp số theo từng yêu cầu.'
+        )}</p>
+      </details>`;
+    return;
+  }
   const isVar = !CORE_KEYS.includes(activeQ);
   const isClc = CLC_KEYS.includes(activeQ);
   document.getElementById('examHero').innerHTML = `
@@ -2349,8 +2545,20 @@ function renderSidebar() {
 function renderHeaderText() {
   updateSideToggleText();
   document.getElementById('appTitle').textContent = Tplain('Logistics System Planning & Control', 'KHH Hệ thống Logistics');
-  document.getElementById('appSub').textContent = Tplain('Official Excel Final (Q1–Q4) + 10 Disguised Twists (V1–V10) · EN / VI', 'Đề Excel gốc (Q1–Q4) + 10 dạng biến tấu mới (V1–V10) · Anh / Việt');
+  document.getElementById('appSub').textContent = Tplain('Official Excel Final (Q1–Q4) + 10 Official Professor Drills (V1–V10) · EN / VI', 'Đề Excel gốc (Q1–Q4) + 10 dạng chuẩn đề cương thầy (V1–V10) · Anh / Việt');
   document.getElementById('glossBtnTxt').textContent = Tplain('EN–VI Glossary', 'Thuật ngữ EN–VI');
+  const mBtn = document.getElementById('mockExamBtn');
+  const mTxt = document.getElementById('mockBtnTxt');
+  if (mBtn && mTxt) {
+    mBtn.classList.toggle('active', examMode === 'running');
+    mTxt.textContent = examMode === 'running'
+      ? Tplain('Mock Exam Running', 'Đang thi thử')
+      : Tplain('4-Q Mock Exam', 'Thi thử 4 câu');
+  }
+  const sMock = document.getElementById('sideMockBtn');
+  if (sMock) sMock.textContent = examMode === 'running'
+    ? Tplain('📝 Exam Running (Q1–Q4)', '📝 Đang thi thử (Q1–Q4)')
+    : Tplain('📝 4-Q Timed Mock Exam', '📝 Thi thử 4 câu (Tính giờ)');
   updateScoreHeader();
 }
 
@@ -2361,6 +2569,7 @@ function updateScoreHeader() {
 }
 
 function renderVariantBadge(qKey) {
+  if (examMode === 'running') return '';
   const tag = qVariantTag[qKey];
   if (tag === 'official') return `<span class="mode-tag official">${Tplain('Official Professor Numbers', 'Số liệu gốc chuẩn thầy')}</span>`;
   if (tag === 'custom') return `<span class="mode-tag trap">${Tplain('Practice Set 2', 'Bộ luyện số 2')}</span>`;
@@ -2369,6 +2578,19 @@ function renderVariantBadge(qKey) {
 }
 
 function renderActionBar(qKey) {
+  if (examMode === 'running' && CORE_KEYS.includes(qKey)) {
+    const idx = CORE_KEYS.indexOf(qKey);
+    const prevBtn = idx > 0 ? `<button class="secondary" onclick="switchQ('${CORE_KEYS[idx-1]}')">← ${Tplain('Previous (Q'+CORE_KEYS[idx-1]+')','Câu trước (Câu '+CORE_KEYS[idx-1]+')')}</button>` : '';
+    const nextBtn = idx < 3 ? `<button class="primary" onclick="switchQ('${CORE_KEYS[idx+1]}')">${Tplain('Next (Q'+CORE_KEYS[idx+1]+')','Câu tiếp (Câu '+CORE_KEYS[idx+1]+')')} →</button>` : `<button class="primary" onclick="submitMockExam()">✓ ${Tplain('Submit Mock Exam','Nộp bài & Chấm điểm')}</button>`;
+    return `
+      <div class="action-bar">
+        <div class="action-group">${prevBtn}${nextBtn}</div>
+        <div class="action-group">
+          <button class="ghost-btn" onclick="clearCurrent()">↺ ${Tplain('Clear This Question','Xóa ô câu này')}</button>
+          <button class="secondary" onclick="submitMockExam()">✓ ${Tplain('Submit All 4 Questions','Nộp bài cả 4 câu')}</button>
+        </div>
+      </div>`;
+  }
   const sc = scores[qKey];
   let banner = '';
   if (checkedState[qKey] && sc) {
@@ -3152,11 +3374,201 @@ function setRandomMode(m) {
   renderAll();
 }
 function switchQ(qKey) {
+  if (examMode === 'running' && !CORE_KEYS.includes(qKey)) {
+    alert(Tplain('You are currently in 4-Question Mock Exam mode (Q1–Q4). Submit or exit mock exam first to view V1–V10.', 'Bạn đang ở chế độ Thi thử 4 câu (Câu 1–4). Hãy nộp bài hoặc thoát thi thử để xem V1–V10.'));
+    return;
+  }
   activeQ = qKey;
   renderHero();
   renderSidebar();
+  renderExamBar();
   renderQuestion();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =============================================================================
+// 10B. 4-QUESTION TIMED MOCK EXAM MODE (Q1–Q4)
+// =============================================================================
+function openExamModal() {
+  if (examMode === 'running') {
+    switchQ(CORE_KEYS.includes(activeQ) ? activeQ : '1');
+    return;
+  }
+  document.getElementById('examModal').classList.add('open');
+}
+function closeExamModal() {
+  document.getElementById('examModal').classList.remove('open');
+}
+function pickExamSrc(src) {
+  examCfg.src = src;
+  document.querySelectorAll('#examSrcGrid .exam-opt').forEach(b => b.classList.toggle('sel', b.dataset.src === src));
+}
+function pickExamMin(m) {
+  examCfg.minutes = m;
+  document.querySelectorAll('#examTimeRow .exam-time-btn').forEach(b => b.classList.toggle('sel', Number(b.dataset.min) === m));
+}
+function fmtClock(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function countFilledCells(qKey) {
+  const specs = getExpectedMap(qKey);
+  let filled = 0;
+  for (const sp of specs) if ((userInputs[qKey][sp.id] ?? '').trim() !== '') filled++;
+  return { filled, total: specs.length };
+}
+function startMockExam() {
+  const hideChk = document.getElementById('examHideFormulas');
+  examCfg.hideFormulas = hideChk ? hideChk.checked : true;
+  closeExamModal();
+  if (examInterval) { clearInterval(examInterval); examInterval = null; }
+
+  // Load fresh Q1–Q4 according to chosen source
+  for (const k of CORE_KEYS) {
+    if (examCfg.src === 'safe' || examCfg.src === 'trap') {
+      problems[k] = genByKey(k, examCfg.src);
+      qVariantTag[k] = examCfg.src;
+    } else {
+      problems[k] = structuredClone(PRESETS[examCfg.src][k]);
+      qVariantTag[k] = examCfg.src;
+    }
+    userInputs[k] = {};
+    checkedState[k] = false;
+    solutionOpen[k] = false;
+    scores[k] = null;
+  }
+
+  examMode = 'running';
+  examTotalSec = examCfg.minutes * 60;
+  examRemainSec = examTotalSec;
+  examUsedSec = 0;
+  activeQ = '1';
+  document.body.classList.toggle('exam-running', examCfg.hideFormulas);
+  // Collapse sidebar for clean exam focus on desktop
+  const sh = document.getElementById('mainShell');
+  if (sh) sh.classList.add('collapsed');
+
+  examInterval = setInterval(() => {
+    if (examRemainSec > 0) {
+      examRemainSec--;
+      examUsedSec++;
+      updateExamTimerUI();
+    } else {
+      submitMockExam(true);
+    }
+  }, 1000);
+
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateExamTimerUI() {
+  const el = document.getElementById('examTimerBig');
+  if (!el) return;
+  el.textContent = '⏱ ' + fmtClock(examRemainSec);
+  el.classList.remove('warn', 'danger');
+  if (examRemainSec <= 300) el.classList.add('danger');
+  else if (examRemainSec <= 600) el.classList.add('warn');
+}
+
+function renderExamBar() {
+  const bar = document.getElementById('examBar');
+  if (!bar) return;
+  const active = examMode === 'running' || examMode === 'submitted';
+  bar.classList.toggle('show', active);
+  if (!active) return;
+
+  const pills = CORE_KEYS.map(k => {
+    const cur = activeQ === k ? ' cur' : '';
+    if (examMode === 'submitted' && scores[k]) {
+      const sc = scores[k];
+      const ok = sc.correctCount === sc.totalCells ? ' done' : '';
+      return `<button class="exam-pill${cur}${ok}" onclick="switchQ('${k}')"><span>${Tplain('Q'+k,'Câu '+k)}</span><span class="ep-cnt">${sc.earned.toFixed(2)}/${sc.max.toFixed(1)}</span></button>`;
+    }
+    const { filled, total } = countFilledCells(k);
+    const done = filled === total ? ' done' : '';
+    return `<button class="exam-pill${cur}${done}" onclick="switchQ('${k}')"><span>${Tplain('Q'+k,'Câu '+k)}</span><span class="ep-cnt">${filled}/${total}</span></button>`;
+  }).join('');
+
+  document.getElementById('examNavPills').innerHTML =
+    `<span style="font-size:0.82rem;font-weight:800;color:var(--gold-ink);margin-right:4px;">${examMode==='running'?Tplain('📝 MOCK EXAM:','📝 ĐANG THI THỬ:'):Tplain('📊 MOCK RESULT:','📊 KẾT QUẢ THI THỬ:')}</span>` + pills;
+
+  const subBtn = document.getElementById('examSubmitBtn');
+  if (subBtn) subBtn.style.display = examMode === 'running' ? '' : 'none';
+  const exitBtn = document.getElementById('examExitBtn');
+  if (exitBtn) exitBtn.textContent = examMode === 'running' ? Tplain('✕ Exit Exam','✕ Thoát thi thử') : Tplain('← Back to Practice','← Về chế độ ôn tập');
+  updateExamTimerUI();
+}
+
+function submitMockExam(auto = false) {
+  if (examMode !== 'running') return;
+  if (!auto) {
+    let unfilled = 0;
+    for (const k of CORE_KEYS) {
+      const c = countFilledCells(k);
+      unfilled += (c.total - c.filled);
+    }
+    const msg = unfilled > 0
+      ? Tplain(`You still have ${unfilled} blank cells across Q1–Q4. Submit and grade now?`, `Bạn vẫn còn ${unfilled} ô trống trong 4 câu. Xác nhận nộp bài và chấm điểm ngay?`)
+      : Tplain('Submit all 4 questions and view your score?', 'Xác nhận nộp bài cả 4 câu và xem điểm?');
+    if (!confirm(msg)) return;
+  }
+  if (examInterval) { clearInterval(examInterval); examInterval = null; }
+  examMode = 'submitted';
+  document.body.classList.remove('exam-running');
+  for (const k of CORE_KEYS) gradeQuestion(k);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exitMockExam() {
+  if (examMode === 'running') {
+    if (!confirm(Tplain('Exit mock exam without grading?', 'Thoát chế độ thi thử mà không chấm điểm?'))) return;
+  }
+  if (examInterval) { clearInterval(examInterval); examInterval = null; }
+  examMode = 'off';
+  document.body.classList.remove('exam-running');
+  const sh = document.getElementById('mainShell');
+  if (sh) sh.classList.remove('collapsed');
+  renderAll();
+}
+
+function renderExamScorecard() {
+  const area = document.getElementById('examScorecardArea');
+  if (!area) return;
+  if (examMode !== 'submitted') { area.innerHTML = ''; return; }
+  let totEarned = 0, totCells = 0, totCorrect = 0;
+  const rows = CORE_KEYS.map(k => {
+    const sc = scores[k];
+    totEarned += sc.earned; totCells += sc.totalCells; totCorrect += sc.correctCount;
+    const pct = Math.round((sc.correctCount / sc.totalCells) * 100);
+    const names = { '1': Tplain('Q1 · Demand Forecasting','Câu 1 · Dự báo nhu cầu'), '2': Tplain('Q2 · SOP Plan','Câu 2 · Kế hoạch SOP'), '3': Tplain('Q3 · DRP–MPS–MRP','Câu 3 · DRP–MPS–MRP'), '4': Tplain('Q4 · Tailored Aggregation','Câu 4 · Tích hợp có điều chỉnh') };
+    return `<tr>
+      <td class="lbl"><b>${names[k]}</b></td>
+      <td>${sc.correctCount} / ${sc.totalCells} (${pct}%)</td>
+      <td><b>${sc.earned.toFixed(2)} / ${sc.max.toFixed(2)}</b></td>
+      <td><button class="ghost-btn" onclick="switchQ('${k}')">${Tplain('Review','Xem lỗi')}</button></td>
+    </tr>`;
+  }).join('');
+  const gradeLabel = totEarned >= 8.0 ? Tplain('Excellent — Final-ready!','Xuất sắc — Sẵn sàng đi thi!') : totEarned >= 6.5 ? Tplain('Good — Review missed cells','Khá tốt — Xem lại vài ô nhầm') : Tplain('Keep drilling — Check solutions below','Cần luyện thêm — Mở lời giải xem lại lỗi');
+  area.innerHTML = `
+    <div class="exam-scorecard">
+      <div class="exam-score-top">
+        <div>
+          <div class="section-label">${Tplain('4-QUESTION MOCK EXAM RESULT','KẾT QUẢ BÀI THI THỬ 4 CÂU (Q1–Q4)')}</div>
+          <div class="exam-score-big">${totEarned.toFixed(2)} / 9.00 <span style="font-size:1rem;font-weight:700;color:var(--muted);">(${totCorrect}/${totCells} ${Tplain('cells','ô đúng')})</span></div>
+          <div class="exam-score-sub">${gradeLabel} · ${Tplain('Time used:','Thời gian làm:')} <b>${fmtClock(examUsedSec)}</b> / ${fmtClock(examTotalSec)} · ${Tplain('Plus Q5 essay (1.0 pt)','Chưa tính Câu 5 tự luận (1,0đ)')}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="primary" onclick="openExamModal()">🔄 ${Tplain('New Mock Exam','Thi thử đề mới')}</button>
+          <button class="secondary" onclick="exitMockExam()">← ${Tplain('Back to Practice','Về chế độ ôn tập')}</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin:0;"><table>
+        <thead><tr><th class="lbl">${Tplain('Question','Câu hỏi')}</th><th>${Tplain('Correct Cells','Số ô đúng')}</th><th>${Tplain('Score','Điểm')}</th><th>${Tplain('Action','Xem bài')}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
 }
 
 function genByKey(k, mode) {
@@ -3209,7 +3621,7 @@ function renderQuestion() {
   document.getElementById('questionArea').innerHTML = map[activeQ]();
   bindSplitHandle();
 }
-function renderAll() { renderHeaderText(); renderHero(); renderSidebar(); renderQuestion(); }
+function renderAll() { renderHeaderText(); renderExamBar(); renderExamScorecard(); renderHero(); renderSidebar(); renderQuestion(); }
 
 function renderTimer() {
   const m = Math.floor(timerSec / 60), s = timerSec % 60;
