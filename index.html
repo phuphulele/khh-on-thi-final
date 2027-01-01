@@ -426,6 +426,29 @@ aside {
   color: #fff;
 }
 .chapter-name { display: block; font-size: 0.84rem; font-weight: 740; line-height: 1.24; }
+.chapter-name-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.rep-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 0.65rem;
+  font-weight: 780;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+}
+.rep-chip.q1 { background: #e8f5ee; color: #1b6b42; border: 1px solid #b9e0ca; }
+.rep-chip.q2 { background: #f3ecfb; color: #673ab7; border: 1px solid #d7c3f4; }
+.rep-chip.q3 { background: #e9f2fc; color: #1a569c; border: 1px solid #bdd7f6; }
+.rep-chip.q4 { background: #fdf0e6; color: #b54708; border: 1px solid #f6cfaf; }
+.rep-chip.q14 { background: #eef6e8; color: #3d6b1b; border: 1px solid #c9e2b8; }
+.badge-stack { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.mode-tag.rep-q1 { background: #e8f5ee; color: #1b6b42; border: 1px solid #b9e0ca; }
+.mode-tag.rep-q2 { background: #f3ecfb; color: #673ab7; border: 1px solid #d7c3f4; }
+.mode-tag.rep-q3 { background: #e9f2fc; color: #1a569c; border: 1px solid #bdd7f6; }
+.mode-tag.rep-q4 { background: #fdf0e6; color: #b54708; border: 1px solid #f6cfaf; }
+.mode-tag.rep-q14 { background: #eef6e8; color: #3d6b1b; border: 1px solid #c9e2b8; }
 .chapter-sub { display: block; font-size: 0.71rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 .chapter-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
 .mini-bar { flex: 1 1 auto; height: 4px; background: #e3e5db; border-radius: 99px; overflow: hidden; }
@@ -2456,6 +2479,19 @@ function renderHero() {
     </details>`;
 }
 
+const VARIANT_REPLACE_MAP = {
+  v1:  { cls:'q1',  shortEn:'↔ Q1',      shortVi:'Thay Q1',    fullEn:'↔ Replaces Q1 (Demand Forecasting)',           fullVi:'↔ Thay thế Câu 1 (Dự báo nhu cầu)' },
+  v2:  { cls:'q2',  shortEn:'↔ Q2',      shortVi:'Thay Q2',    fullEn:'↔ Replaces Q2 (SOP · Midterm LP)',             fullVi:'↔ Thay thế Câu 2 (SOP · QHTT giữa kỳ)' },
+  v3:  { cls:'q3',  shortEn:'↔ Q3',      shortVi:'Thay Q3',    fullEn:'↔ Replaces Q3 (DRP–MPS–MRP + FPO)',            fullVi:'↔ Thay thế Câu 3 (DRP–MPS–MRP có FPO)' },
+  v4:  { cls:'q4',  shortEn:'↔ Q4',      shortVi:'Thay Q4',    fullEn:'↔ Replaces Q4 (Lot Sizing · Discounts)',       fullVi:'↔ Thay thế Câu 4 (Cỡ lô · Chiết khấu GK2)' },
+  v5:  { cls:'q4',  shortEn:'↔ Q4',      shortVi:'Thay Q4',    fullEn:'↔ Replaces Q4 (Inventory · Discrete SS)',      fullVi:'↔ Thay thế Câu 4 (Dự trữ · Safety Stock rời rạc)' },
+  v6:  { cls:'q4',  shortEn:'↔ Q4',      shortVi:'Thay Q4',    fullEn:'↔ Replaces Q4 (Inventory · Normal SS E(Z))',   fullVi:'↔ Thay thế Câu 4 (Dự trữ · Safety Stock chuẩn)' },
+  v7:  { cls:'q2',  shortEn:'↔ Q2',      shortVi:'Thay Q2',    fullEn:'↔ Replaces Q2 (SOP · Chase/Level/Mixed)',      fullVi:'↔ Thay thế Câu 2 (SOP · Chase/Level/Mixed)' },
+  v8:  { cls:'q3',  shortEn:'↔ Q3',      shortVi:'Thay Q3',    fullEn:'↔ Replaces Q3 (MPS & ATP)',                    fullVi:'↔ Thay thế Câu 3 (MPS & Tính ATP)' },
+  v9:  { cls:'q3',  shortEn:'↔ Q3',      shortVi:'Thay Q3',    fullEn:'↔ Replaces Q3 (2-Level MRP)',                  fullVi:'↔ Thay thế Câu 3 (MRP 2 cấp)' },
+  v10: { cls:'q14', shortEn:'↔ Q1 & Q4', shortVi:'Thay Q1&4',  fullEn:'↔ Replaces Q1 (SES/Pyramid) & Q4 (EOQ/Q15)',   fullVi:'↔ Thay thế Câu 1 (SES/Pyramid) & Câu 4 (EOQ/Q15)' }
+};
+
 function renderSidebar() {
   const coreMeta = [
     { q:'1', no:'01', max:2.0, en:'Demand Forecasting', vi:'Dự báo nhu cầu', subEn:'Trend & Seasonality (FITS)', subVi:'Xu hướng và thời vụ' },
@@ -2497,11 +2533,13 @@ function renderSidebar() {
     const sc = scores[m.q];
     const pct = sc ? Math.round((sc.correctCount / sc.totalCells) * 100) : 0;
     const countTxt = sc ? `${sc.correctCount}/${sc.totalCells}` : Tplain('Drill', 'Luyện');
+    const rep = VARIANT_REPLACE_MAP[m.q];
+    const chipHtml = rep ? `<span class="rep-chip ${rep.cls}" title="${Tplain(rep.fullEn, rep.fullVi)}">${Tplain(rep.shortEn, rep.shortVi)}</span>` : '';
     return `
       <button class="chapter" aria-current="${activeQ === m.q ? 'true' : 'false'}" onclick="switchQ('${m.q}')">
         <span class="chapter-no var">${m.no}</span>
         <span>
-          <span class="chapter-name">${Tplain(m.en, m.vi)}</span>
+          <span class="chapter-name-row"><span class="chapter-name">${Tplain(m.en, m.vi)}</span>${chipHtml}</span>
           <span class="chapter-sub">${Tplain(m.subEn, m.subVi)}</span>
           <span class="chapter-meta"><span class="mini-bar var"><span style="width:${pct}%"></span></span><span class="chapter-count-sm">${countTxt}</span></span>
         </span>
@@ -2512,11 +2550,13 @@ function renderSidebar() {
     const sc = scores[m.q];
     const pct = sc ? Math.round((sc.correctCount / sc.totalCells) * 100) : 0;
     const countTxt = sc ? `${sc.correctCount}/${sc.totalCells}` : Tplain('PDF', 'PDF');
+    const rep = VARIANT_REPLACE_MAP[m.q];
+    const chipHtml = rep ? `<span class="rep-chip ${rep.cls}" title="${Tplain(rep.fullEn, rep.fullVi)}">${Tplain(rep.shortEn, rep.shortVi)}</span>` : '';
     return `
       <button class="chapter" aria-current="${activeQ === m.q ? 'true' : 'false'}" onclick="switchQ('${m.q}')">
         <span class="chapter-no clc">${m.no}</span>
         <span>
-          <span class="chapter-name">${Tplain(m.en, m.vi)}</span>
+          <span class="chapter-name-row"><span class="chapter-name">${Tplain(m.en, m.vi)}</span>${chipHtml}</span>
           <span class="chapter-sub">${Tplain(m.subEn, m.subVi)}</span>
           <span class="chapter-meta"><span class="mini-bar clc"><span style="width:${pct}%"></span></span><span class="chapter-count-sm">${countTxt}</span></span>
         </span>
@@ -2571,10 +2611,15 @@ function updateScoreHeader() {
 function renderVariantBadge(qKey) {
   if (examMode === 'running') return '';
   const tag = qVariantTag[qKey];
-  if (tag === 'official') return `<span class="mode-tag official">${Tplain('Official Professor Numbers', 'Số liệu gốc chuẩn thầy')}</span>`;
-  if (tag === 'custom') return `<span class="mode-tag trap">${Tplain('Practice Set 2', 'Bộ luyện số 2')}</span>`;
-  if (tag === 'safe') return `<span class="mode-tag safe">🛡️ ${Tplain('Random · Standard (No Traps)', 'Đổi số · Chuẩn (Không bẫy)')}</span>`;
-  return `<span class="mode-tag trap">⚡ ${Tplain('Random · With Traps', 'Đổi số · Có bẫy')}</span>`;
+  let modeHtml = '';
+  if (tag === 'official') modeHtml = `<span class="mode-tag official">${Tplain('Official Professor Numbers', 'Số liệu gốc chuẩn thầy')}</span>`;
+  else if (tag === 'custom') modeHtml = `<span class="mode-tag trap">${Tplain('Practice Set 2', 'Bộ luyện số 2')}</span>`;
+  else if (tag === 'safe') modeHtml = `<span class="mode-tag safe">🛡️ ${Tplain('Random · Standard (No Traps)', 'Đổi số · Chuẩn (Không bẫy)')}</span>`;
+  else modeHtml = `<span class="mode-tag trap">⚡ ${Tplain('Random · With Traps', 'Đổi số · Có bẫy')}</span>`;
+  const rep = VARIANT_REPLACE_MAP[qKey];
+  if (!rep) return modeHtml;
+  const repHtml = `<span class="mode-tag rep-${rep.cls}">${Tplain(rep.fullEn, rep.fullVi)}</span>`;
+  return `<div class="badge-stack">${repHtml}${modeHtml}</div>`;
 }
 
 function renderActionBar(qKey) {
